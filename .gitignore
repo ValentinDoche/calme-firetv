@@ -1,0 +1,13 @@
+# Outils de compilation et resultats
+/tools/
+/launcher/build/
+
+# Cle de signature : ne jamais publier
+*.keystore
+*.jks
+
+# APK tiers, images personnelles et captures d'ecran
+/apk/
+/fond-ecran/
+/icons/
+/ecran-*.png
