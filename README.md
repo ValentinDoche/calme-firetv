@@ -1,6 +1,6 @@
 # Calme
 
-![Version](https://img.shields.io/badge/version-1.11-1e3a5f)
+![Version](https://img.shields.io/badge/version-1.12-1e3a5f)
 ![Platform](https://img.shields.io/badge/platform-Fire%20TV-ff9900)
 ![Android](https://img.shields.io/badge/Android-5.1%2B%20(API%2022)-3ddc84?logo=android&logoColor=white)
 ![Language](https://img.shields.io/badge/Java-no%20dependencies-b07219)
@@ -126,7 +126,7 @@ tools/
 Versions used: JDK 17, Android build-tools 15 and platform 35.
 
 ```sh
-VERSION_CODE=21 VERSION_NAME=1.11 bash launcher/build.sh
+VERSION_CODE=22 VERSION_NAME=1.12 bash launcher/build.sh
 ```
 
 The APK is written to `launcher/build/calme.apk`. A local signing key is created on the first build. Keep it: Android refuses updates signed with a different key.
@@ -139,7 +139,7 @@ The APK is written to `launcher/build/calme.apk`. A local signing key is created
 | `READ_LOGS` | Detects the Home key press in the system log. Log lines are not stored or sent. |
 | `SYSTEM_ALERT_WINDOW` | Shows the wallpaper over the Amazon home screen. |
 | `READ_EXTERNAL_STORAGE` | Lists your pictures in the icon file browser. Asked the first time you open it. |
-| `RECEIVE_BOOT_COMPLETED` | Restarts the mask after a reboot. |
+| `RECEIVE_BOOT_COMPLETED` | Restarts the mask and opens Calme early after a reboot. |
 
 `READ_LOGS` and `SYSTEM_ALERT_WINDOW` are only needed for the mask. There are no ads or analytics.
 

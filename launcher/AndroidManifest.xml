@@ -45,8 +45,11 @@
 
         <service android:name=".MaskService" android:exported="false" />
 
-        <receiver android:name=".BootReceiver">
-            <intent-filter>
+        <receiver
+            android:name=".BootReceiver"
+            android:directBootAware="true">
+            <intent-filter android:priority="999">
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>

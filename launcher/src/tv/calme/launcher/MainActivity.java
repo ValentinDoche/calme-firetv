@@ -115,6 +115,15 @@ public class MainActivity extends Activity
         }
     };
 
+    /** Au demarrage, le stockage (icones et fonds personnels) arrive parfois apres l'accueil. */
+    final BroadcastReceiver storageReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            loadWallpaper();
+            loadApps();
+        }
+    };
+
     final Runnable weatherTick = new Runnable() {
         @Override
         public void run() {
@@ -162,6 +171,9 @@ public class MainActivity extends Activity
         f.addAction(Intent.ACTION_PACKAGE_CHANGED);
         f.addDataScheme("package");
         registerReceiver(packageReceiver, f);
+        IntentFilter storage = new IntentFilter(Intent.ACTION_MEDIA_MOUNTED);
+        storage.addDataScheme("file");
+        registerReceiver(storageReceiver, storage);
         prefs.registerOnSharedPreferenceChangeListener(this);
 
         loadApps();
@@ -179,6 +191,7 @@ public class MainActivity extends Activity
     protected void onDestroy() {
         prefs.unregisterOnSharedPreferenceChangeListener(this);
         unregisterReceiver(packageReceiver);
+        unregisterReceiver(storageReceiver);
         super.onDestroy();
     }
 
@@ -589,7 +602,11 @@ public class MainActivity extends Activity
         return tile;
     }
 
+    /** Une appli a ete ouverte : le demarrage ne doit plus ramener Calme devant. */
+    static boolean used;
+
     void open(Apps.App e) {
+        used = true;
         try {
             startActivity(e.intent);
         } catch (Throwable t) {
