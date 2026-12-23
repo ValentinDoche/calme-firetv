@@ -192,7 +192,7 @@ final class Ui {
         col.addView(in, ilp);
 
         final Dialog d = card(a, col, 820);
-        col.addView(row("Valider", null, glyph(G_CHECK, TEXT), TEXT, new Runnable() {
+        col.addView(row(a.getString(R.string.confirm), null, glyph(G_CHECK, TEXT), TEXT, new Runnable() {
             @Override
             public void run() {
                 d.dismiss();
@@ -208,7 +208,7 @@ final class Ui {
                 }
             }));
         }
-        col.addView(row("Annuler", null, null, DIM, new Runnable() {
+        col.addView(row(a.getString(R.string.cancel), null, null, DIM, new Runnable() {
             @Override
             public void run() {
                 d.dismiss();

@@ -71,6 +71,11 @@ public class MaskService extends Service implements Runnable {
     }
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Lang.wrap(base));
+    }
+
+    @Override
     public IBinder onBind(Intent intent) {
         return null;
     }
@@ -87,7 +92,7 @@ public class MaskService extends Service implements Runnable {
         startForeground(1, new Notification.Builder(this)
                 .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
                 .setContentTitle("Calme")
-                .setContentText("Masque de l'accueil Amazon actif")
+                .setContentText(getString(R.string.mask_active))
                 .setPriority(Notification.PRIORITY_MIN)
                 .build());
         if (thread == null) {

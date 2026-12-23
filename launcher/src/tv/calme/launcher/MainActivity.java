@@ -32,6 +32,7 @@ import android.widget.Toast;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Ecran d'accueil : fond d'ecran, grande horloge centree, date, meteo, une rangee d'applis. */
 public class MainActivity extends Activity
@@ -111,10 +112,25 @@ public class MainActivity extends Activity
     // ------------------------------------------------------------------ cycle de vie
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Lang.wrap(base));
+    }
+
+    Locale shownLocale;
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        // La langue de la Fire TV a change pendant que l'accueil tournait.
+        if (!Lang.locale(this).equals(shownLocale)) recreate();
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = Apps.prefs(this);
         ui = new Ui(this);
+        shownLocale = Lang.locale(this);
         buildUi();
         applyLook();
 
@@ -174,7 +190,7 @@ public class MainActivity extends Activity
             new Thread(new Runnable() {
                 @Override
                 public void run() {
-                    if (Net.setCity(prefs, city.trim())) Net.fetchWeather(prefs);
+                    if (Net.setCity(prefs, city.trim(), shownLocale.getLanguage())) Net.fetchWeather(prefs);
                 }
             }).start();
         }
@@ -198,6 +214,7 @@ public class MainActivity extends Activity
         } catch (Throwable ignored) {
         }
         if (intent.hasExtra("wallpaper")) ed.putString("wallpaper", intent.getStringExtra("wallpaper"));
+        if (intent.hasExtra("lang")) ed.putString("lang", intent.getStringExtra("lang"));
         ed.apply();
         if (intent.hasExtra("reload")) {
             wallpaperLoaded = null;
@@ -209,11 +226,13 @@ public class MainActivity extends Activity
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sp, String key) {
         if (key == null) return;
-        if (key.equals("wx") || key.equals("weatherOn") || key.equals("city")) {
+        if (key.equals("wx2") || key.equals("weatherOn") || key.equals("city")) {
             showWeather();
         } else if (key.equals("clockTop") || key.equals("clockSize") || key.equals("clock24")
                 || key.equals("showDate") || key.equals("scrim")) {
             applyLook();
+        } else if (key.equals("lang")) {
+            recreate();
         } else if (key.equals("maskOn")) {
             MaskService.sync(this);
         } else if (key.equals("wallpaper")) {
@@ -258,8 +277,9 @@ public class MainActivity extends Activity
         centerBox.addView(clockView, new LinearLayout.LayoutParams(-2, -2));
 
         dateView = new TextClock(this);
-        dateView.setFormat24Hour("EEEE d MMMM yyyy");
-        dateView.setFormat12Hour("EEEE d MMMM yyyy");
+        String datePattern = Lang.datePattern(shownLocale);
+        dateView.setFormat24Hour(datePattern);
+        dateView.setFormat12Hour(datePattern);
         dateView.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(34));
         dateView.setTypeface(Ui.light());
         dateView.setTextColor(0xF0FFFFFF);
@@ -285,7 +305,7 @@ public class MainActivity extends Activity
         bottom.setOrientation(LinearLayout.VERTICAL);
         bottom.setClipChildren(false);
 
-        hintView = ui.text("\u2190 \u2192  D\u00e9placer          OK  Valider", 24, Ui.TEXT);
+        hintView = ui.text("\u2190 \u2192  " + getString(R.string.move) + "          OK  " + getString(R.string.confirm), 24, Ui.TEXT);
         hintView.setGravity(Gravity.CENTER);
         hintView.setBackground(ui.round(0xCC101824, 26));
         hintView.setPadding(px(34), px(16), px(34), px(16));
@@ -543,7 +563,7 @@ public class MainActivity extends Activity
         try {
             startActivity(e.intent);
         } catch (Throwable t) {
-            Toast.makeText(this, "Impossible d'ouvrir " + e.label, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.cannot_open, e.label), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -584,7 +604,7 @@ public class MainActivity extends Activity
     // ------------------------------------------------------------------ meteo
 
     void showWeather() {
-        String line = prefs.getString("wx", null);
+        String line = Net.line(this, prefs);
         boolean on = prefs.getBoolean("weatherOn", true) && prefs.getString("lat", null) != null && line != null;
         weatherView.setText(line == null ? "" : line);
         weatherView.setVisibility(on ? View.VISIBLE : View.GONE);
@@ -593,7 +613,7 @@ public class MainActivity extends Activity
     void refreshWeather(boolean force) {
         showWeather();
         if (prefs.getString("lat", null) == null || !prefs.getBoolean("weatherOn", true)) return;
-        if (!force && System.currentTimeMillis() - prefs.getLong("wxTime", 0) < WEATHER_MAX_AGE_MS) return;
+        if (!force && prefs.contains("wx2") && System.currentTimeMillis() - prefs.getLong("wxTime", 0) < WEATHER_MAX_AGE_MS) return;
         new Thread(new Runnable() {
             @Override
             public void run() {

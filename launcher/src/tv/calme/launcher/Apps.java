@@ -95,7 +95,7 @@ final class Apps {
 
         App fire = new App();
         fire.key = FIRE;
-        fire.original = "Param\u00e8tres";
+        fire.original = ctx.getString(R.string.tile_fire);
         fire.label = fire.original;
         fire.special = true;
         fire.shown = !hidden.contains(FIRE);
@@ -106,7 +106,7 @@ final class Apps {
 
         App calme = new App();
         calme.key = CALME;
-        calme.original = "R\u00e9glages";
+        calme.original = ctx.getString(R.string.settings);
         calme.label = calme.original;
         calme.special = true;
         calme.shown = true;

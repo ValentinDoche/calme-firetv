@@ -47,7 +47,7 @@ final class AppMenu {
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         names.addView(name);
-        String sub = app.special ? "Tuile de Calme" : app.key;
+        String sub = app.special ? a.getString(R.string.calme_tile) : app.key;
         if (!app.label.equals(app.original)) sub = app.original + "  \u00b7  " + sub;
         TextView id = ui.text(sub, 20, Ui.FAINT);
         id.setSingleLine(true);
@@ -60,7 +60,7 @@ final class AppMenu {
         col.addView(head);
 
         if (onHome) {
-            col.addView(ui.row("D\u00e9placer", "\u2190 \u2192", ui.glyph(Ui.G_MOVE, Ui.TEXT), Ui.TEXT, new Runnable() {
+            col.addView(ui.row(a.getString(R.string.move), "\u2190 \u2192", ui.glyph(Ui.G_MOVE, Ui.TEXT), Ui.TEXT, new Runnable() {
                 @Override
                 public void run() {
                     box[0].dismiss();
@@ -68,14 +68,14 @@ final class AppMenu {
                 }
             }));
         }
-        col.addView(ui.row("Renommer", null, ui.glyph(Ui.G_EDIT, Ui.TEXT), Ui.TEXT, new Runnable() {
+        col.addView(ui.row(a.getString(R.string.rename), null, ui.glyph(Ui.G_EDIT, Ui.TEXT), Ui.TEXT, new Runnable() {
             @Override
             public void run() {
                 box[0].dismiss();
                 rename(a, ui, app, host);
             }
         }));
-        col.addView(ui.row("Changer l'ic\u00f4ne", null, ui.glyph(Ui.G_IMAGE, Ui.TEXT), Ui.TEXT, new Runnable() {
+        col.addView(ui.row(a.getString(R.string.change_icon), null, ui.glyph(Ui.G_IMAGE, Ui.TEXT), Ui.TEXT, new Runnable() {
             @Override
             public void run() {
                 box[0].dismiss();
@@ -84,14 +84,14 @@ final class AppMenu {
         }));
         if (!Apps.CALME.equals(app.key)) {
             final boolean shown = app.shown;
-            col.addView(ui.row(shown ? "Masquer de l'accueil" : "Afficher sur l'accueil", null,
+            col.addView(ui.row(shown ? a.getString(R.string.hide_home) : a.getString(R.string.show_home), null,
                     ui.glyph(shown ? Ui.G_HIDE : Ui.G_SHOW, Ui.TEXT), Ui.TEXT, new Runnable() {
                         @Override
                         public void run() {
                             box[0].dismiss();
                             Apps.setShown(a, app, !shown);
                             if (shown && onHome) {
-                                Toast.makeText(a, app.label + " masqu\u00e9e. Pour la retrouver : R\u00e9glages, Applications.",
+                                Toast.makeText(a, a.getString(R.string.app_hidden, app.label),
                                         Toast.LENGTH_LONG).show();
                             }
                             host.changed();
@@ -99,7 +99,7 @@ final class AppMenu {
                     }));
         }
         if (!app.special) {
-            col.addView(ui.row("Infos de l'appli", null, ui.glyph(Ui.G_INFO, Ui.TEXT), Ui.TEXT, new Runnable() {
+            col.addView(ui.row(a.getString(R.string.app_info), null, ui.glyph(Ui.G_INFO, Ui.TEXT), Ui.TEXT, new Runnable() {
                 @Override
                 public void run() {
                     box[0].dismiss();
@@ -107,12 +107,12 @@ final class AppMenu {
                         a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                                 Uri.parse("package:" + app.key)));
                     } catch (Throwable t) {
-                        Toast.makeText(a, "Indisponible sur cet appareil", Toast.LENGTH_LONG).show();
+                        Toast.makeText(a, a.getString(R.string.unavailable), Toast.LENGTH_LONG).show();
                     }
                 }
             }));
             if (!app.system) {
-                col.addView(ui.row("D\u00e9sinstaller", null, ui.glyph(Ui.G_TRASH, Ui.DANGER), Ui.DANGER, new Runnable() {
+                col.addView(ui.row(a.getString(R.string.uninstall), null, ui.glyph(Ui.G_TRASH, Ui.DANGER), Ui.DANGER, new Runnable() {
                     @Override
                     public void run() {
                         box[0].dismiss();
@@ -120,7 +120,7 @@ final class AppMenu {
                             a.startActivity(new Intent(Intent.ACTION_UNINSTALL_PACKAGE,
                                     Uri.parse("package:" + app.key)));
                         } catch (Throwable t) {
-                            Toast.makeText(a, "D\u00e9sinstallation indisponible ici", Toast.LENGTH_LONG).show();
+                            Toast.makeText(a, a.getString(R.string.unavailable), Toast.LENGTH_LONG).show();
                         }
                     }
                 }));
@@ -133,7 +133,7 @@ final class AppMenu {
     }
 
     static void rename(final Activity a, Ui ui, final Apps.App app, final Host host) {
-        ui.prompt(a, "Renommer " + app.original, app.label, "Remettre le nom d'origine", new Ui.TextResult() {
+        ui.prompt(a, a.getString(R.string.rename_app, app.original), app.label, a.getString(R.string.name_reset), new Ui.TextResult() {
             @Override
             public void done(String value) {
                 SharedPreferences.Editor ed = Apps.prefs(a).edit();
@@ -148,12 +148,12 @@ final class AppMenu {
     static void chooseIcon(final Activity a, final Ui ui, final Apps.App app, final Host host) {
         final List<String> files = Apps.images(a, "icons");
         LinearLayout col = ui.column();
-        TextView t = ui.text("Ic\u00f4ne de " + app.label, 32, Ui.TEXT);
+        TextView t = ui.text(a.getString(R.string.icon_of, app.label), 32, Ui.TEXT);
         t.setTypeface(Ui.light());
         t.setPadding(ui.px(26), ui.px(14), ui.px(26), ui.px(18));
         col.addView(t);
         final Dialog[] box = new Dialog[1];
-        col.addView(ui.row("Ic\u00f4ne d'origine", null, null, Ui.TEXT, new Runnable() {
+        col.addView(ui.row(a.getString(R.string.icon_original), null, null, Ui.TEXT, new Runnable() {
             @Override
             public void run() {
                 box[0].dismiss();
@@ -162,8 +162,7 @@ final class AppMenu {
             }
         }));
         if (files.isEmpty()) {
-            col.addView(ui.note("Aucune image disponible. Les images se d\u00e9posent dans le dossier icons de Calme "
-                    + "sur la Stick, depuis le PC."));
+            col.addView(ui.note(a.getString(R.string.no_images)));
         }
         File dir = Apps.dir(a, "icons");
         int size = ui.px(64);

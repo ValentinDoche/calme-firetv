@@ -31,15 +31,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 /** Reglages : panneau a droite, l'accueil reste visible a gauche et change en direct. */
 public class SettingsActivity extends Activity implements AppMenu.Host {
 
-    static final int PAGE_MAIN = 0, PAGE_APPS = 1, PAGE_HOME = 2;
+    static final int PAGE_MAIN = 0, PAGE_APPS = 1;
 
     SharedPreferences prefs;
     Ui ui;
@@ -49,6 +47,11 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
     TextView titleView, subtitleView;
     int page = PAGE_MAIN;
     String focusKey;
+
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Lang.wrap(base));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -219,6 +222,7 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
         visible = true;
         MaskService.homeShown();
         panelView.post(blurTick);
+        h.postDelayed(blurTick, 1500);
         if (page == PAGE_APPS) showApps();
     }
 
@@ -313,24 +317,24 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
     // ------------------------------------------------------------------ page principale
 
     void showMain() {
-        begin(PAGE_MAIN, "R\u00e9glages", "OK ou \u2190 \u2192 pour changer une valeur. L'accueil se met \u00e0 jour en direct.");
+        begin(PAGE_MAIN, getString(R.string.settings), getString(R.string.settings_hint));
 
-        content.addView(ui.header("Apparence"));
+        content.addView(ui.header(getString(R.string.appearance)));
         final List<String> wallValues = new ArrayList<String>();
         final List<String> wallNames = new ArrayList<String>();
         wallValues.add("#none");
-        wallNames.add("D\u00e9grad\u00e9 bleu");
+        wallNames.add(getString(R.string.wall_gradient));
         File base = getExternalFilesDir(null);
         if (base != null && (new File(base, "wallpaper.jpg").exists() || new File(base, "wallpaper.png").exists())) {
             wallValues.add("#legacy");
-            wallNames.add("Image envoy\u00e9e");
+            wallNames.add(getString(R.string.wall_sent));
         }
         for (String f : Apps.images(this, "wallpapers")) {
             wallValues.add(f);
             wallNames.add(f.replaceAll("\\.[A-Za-z]+$", ""));
         }
         String currentWall = prefs.getString("wallpaper", wallValues.contains("#legacy") ? "#legacy" : "#none");
-        Ui.Row first = cycle("Fond d'\u00e9cran", wallNames.toArray(new String[0]), wallValues.indexOf(currentWall),
+        Ui.Row first = cycle(getString(R.string.wallpaper), wallNames.toArray(new String[0]), wallValues.indexOf(currentWall),
                 new Choice() {
                     @Override
                     public void pick(int index) {
@@ -338,31 +342,31 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
                     }
                 });
         content.addView(first);
-        content.addView(cycleInt("Assombrir le fond", "scrim", 1,
-                new String[]{"L\u00e9ger", "Moyen", "Fort"}, new int[]{0, 1, 2}));
-        content.addView(cycleInt("Position de l'horloge", "clockTop", 150,
-                new String[]{"Tout en haut", "Haute", "Moyenne", "Centr\u00e9e"}, new int[]{70, 150, 270, 360}));
-        content.addView(cycleInt("Taille de l'horloge", "clockSize", 176,
-                new String[]{"Petite", "Normale", "Grande", "Tr\u00e8s grande"}, new int[]{130, 176, 230, 290}));
-        content.addView(toggle("Format de l'heure", "clock24", true, "24 h", "12 h"));
-        content.addView(toggle("Date", "showDate", true, "Affich\u00e9e", "Masqu\u00e9e"));
-        content.addView(cycleInt("Taille des ic\u00f4nes", "tileSize", 132,
-                new String[]{"Petites", "Normales", "Grandes"}, new int[]{108, 132, 160}));
-        content.addView(toggle("Noms des applis", "showLabels", true, "Affich\u00e9s", "Masqu\u00e9s"));
+        content.addView(cycleInt(getString(R.string.dim), "scrim", 1,
+                new String[]{getString(R.string.dim_low), getString(R.string.dim_mid), getString(R.string.dim_high)}, new int[]{0, 1, 2}));
+        content.addView(cycleInt(getString(R.string.clock_pos), "clockTop", 150,
+                new String[]{getString(R.string.pos_top), getString(R.string.pos_high), getString(R.string.pos_mid), getString(R.string.pos_center)}, new int[]{70, 150, 270, 360}));
+        content.addView(cycleInt(getString(R.string.clock_size), "clockSize", 176,
+                new String[]{getString(R.string.size_small), getString(R.string.size_normal), getString(R.string.size_large), getString(R.string.size_xl)}, new int[]{130, 176, 230, 290}));
+        content.addView(toggle(getString(R.string.time_format), "clock24", true, "24 h", "12 h"));
+        content.addView(toggle(getString(R.string.date), "showDate", true, getString(R.string.shown_f), getString(R.string.hidden_f)));
+        content.addView(cycleInt(getString(R.string.icon_size), "tileSize", 132,
+                new String[]{getString(R.string.icons_small), getString(R.string.icons_normal), getString(R.string.icons_large)}, new int[]{108, 132, 160}));
+        content.addView(toggle(getString(R.string.app_names), "showLabels", true, getString(R.string.shown_p), getString(R.string.hidden_p)));
 
-        content.addView(ui.header("M\u00e9t\u00e9o"));
+        content.addView(ui.header(getString(R.string.weather)));
         final Ui.Row[] city = new Ui.Row[1];
-        city[0] = ui.row("Ville", prefs.getString("city", "Non d\u00e9finie"), null, Ui.TEXT, new Runnable() {
+        city[0] = ui.row(getString(R.string.city), prefs.getString("city", getString(R.string.city_none)), null, Ui.TEXT, new Runnable() {
             @Override
             public void run() {
                 askCity(city[0]);
             }
         });
         content.addView(city[0]);
-        content.addView(toggle("Ligne m\u00e9t\u00e9o", "weatherOn", true, "Affich\u00e9e", "Masqu\u00e9e"));
+        content.addView(toggle(getString(R.string.weather_line), "weatherOn", true, getString(R.string.shown_f), getString(R.string.hidden_f)));
 
-        content.addView(ui.header("Applications"));
-        content.addView(ui.row("G\u00e9rer les applis", "Afficher, masquer, d\u00e9sinstaller",
+        content.addView(ui.header(getString(R.string.apps)));
+        content.addView(ui.row(getString(R.string.manage_apps), getString(R.string.manage_apps_sub),
                 null, Ui.TEXT, new Runnable() {
                     @Override
                     public void run() {
@@ -370,25 +374,34 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
                         showApps();
                     }
                 }));
-        content.addView(ui.row("Ordre de l'accueil", "Remettre l'ordre alphab\u00e9tique", null, Ui.TEXT, new Runnable() {
+        content.addView(ui.row(getString(R.string.home_order), getString(R.string.home_order_sub), null, Ui.TEXT, new Runnable() {
             @Override
             public void run() {
                 prefs.edit().remove("order").apply();
-                toast("Ordre alphab\u00e9tique r\u00e9tabli");
+                toast(getString(R.string.order_reset));
             }
         }));
 
-        content.addView(ui.header("Bouton Home"));
-        content.addView(toggle("Masquer l'accueil Amazon", "maskOn", true, "Oui", "Non"));
+        content.addView(ui.header(getString(R.string.home_button)));
+        content.addView(toggle(getString(R.string.mask_amazon), "maskOn", true, getString(R.string.yes), getString(R.string.no)));
 
-        content.addView(ui.header("Syst\u00e8me"));
-        content.addView(ui.row("Param\u00e8tres Fire TV", null, null, Ui.TEXT, new Runnable() {
+        content.addView(ui.header(getString(R.string.system)));
+        final int lang = Lang.CODES.indexOf(prefs.getString("lang", ""));
+        Ui.Row langRow = ui.row(getString(R.string.language),
+                lang < 0 ? getString(R.string.language_auto) : Lang.NAMES[lang], null, Ui.TEXT, new Runnable() {
+                    @Override
+                    public void run() {
+                        chooseLanguage();
+                    }
+                });
+        content.addView(langRow);
+        content.addView(ui.row(getString(R.string.fire_settings), null, null, Ui.TEXT, new Runnable() {
             @Override
             public void run() {
                 try {
                     startActivity(new Intent(Settings.ACTION_SETTINGS));
                 } catch (Throwable t) {
-                    toast("Indisponible");
+                    toast(getString(R.string.unavailable));
                 }
             }
         }));
@@ -397,30 +410,64 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
             version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (Throwable ignored) {
         }
-        content.addView(ui.row("Version", "Calme " + version, null, Ui.DIM, null));
-        first.requestFocus();
+        content.addView(ui.row(getString(R.string.version), "Calme " + version, null, Ui.DIM, null));
+        (focusLang ? langRow : first).requestFocus();
+        focusLang = false;
+    }
+
+    static boolean focusLang;
+
+    void chooseLanguage() {
+        LinearLayout col = ui.column();
+        TextView t = ui.text(getString(R.string.language), 32, Ui.TEXT);
+        t.setTypeface(Ui.light());
+        t.setPadding(ui.px(26), ui.px(14), ui.px(26), ui.px(18));
+        col.addView(t);
+        final android.app.Dialog[] box = new android.app.Dialog[1];
+        final String current = prefs.getString("lang", "");
+        View selected = null;
+        for (int i = -1; i < Lang.NAMES.length; i++) {
+            final String code = i < 0 ? "" : Lang.CODES.get(i);
+            Ui.Row r = ui.row(i < 0 ? getString(R.string.language_auto) : Lang.NAMES[i],
+                    code.equals(current) ? "\u2713" : null, null, Ui.TEXT, new Runnable() {
+                        @Override
+                        public void run() {
+                            box[0].dismiss();
+                            if (code.equals(current)) return;
+                            focusLang = true;
+                            // L'accueil, derriere, se recree de son cote en voyant changer ce reglage.
+                            prefs.edit().putString("lang", code).apply();
+                            recreate();
+                        }
+                    });
+            col.addView(r);
+            if (code.equals(current)) selected = r;
+        }
+        box[0] = ui.card(this, col, 620);
+        box[0].show();
+        if (selected != null) selected.requestFocus();
     }
 
     void askCity(final Ui.Row row) {
-        ui.prompt(this, "Ville pour la m\u00e9t\u00e9o", prefs.getString("city", ""), "Retirer la ville", new Ui.TextResult() {
+        ui.prompt(this, getString(R.string.city_prompt), prefs.getString("city", ""), getString(R.string.city_remove), new Ui.TextResult() {
             @Override
             public void done(final String value) {
                 if (value == null || value.length() == 0) {
-                    prefs.edit().remove("city").remove("lat").remove("lon").remove("wx").remove("wxTime").apply();
-                    row.setValue("Non d\u00e9finie");
+                    prefs.edit().remove("city").remove("lat").remove("lon").remove("wx").remove("wx2").remove("wxTime").apply();
+                    row.setValue(getString(R.string.city_none));
                     return;
                 }
-                row.setValue("Recherche\u2026");
+                row.setValue(getString(R.string.searching));
                 new Thread(new Runnable() {
                     @Override
                     public void run() {
-                        final boolean ok = Net.setCity(prefs, value);
+                        final boolean ok = Net.setCity(prefs, value, Lang.locale(SettingsActivity.this).getLanguage());
                         if (ok) Net.fetchWeather(prefs);
                         h.post(new Runnable() {
                             @Override
                             public void run() {
-                                row.setValue(prefs.getString("city", "Non d\u00e9finie"));
-                                if (!ok) toast("Ville introuvable : " + value);
+                                row.setValue(prefs.getString("city", getString(R.string.city_none)));
+                                if (!ok) toast(getString(R.string.city_unknown, value));
                             }
                         });
                     }
@@ -432,8 +479,8 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
     // ------------------------------------------------------------------ page Applications
 
     void showApps() {
-        begin(PAGE_APPS, "Applications", "OK : afficher ou masquer. Appui long : renommer, ic\u00f4ne, d\u00e9sinstaller.");
-        content.addView(ui.note("Chargement\u2026"));
+        begin(PAGE_APPS, getString(R.string.apps), getString(R.string.apps_hint));
+        content.addView(ui.note(getString(R.string.loading)));
         final int size = ui.px(60);
         new Thread(new Runnable() {
             @Override
@@ -453,8 +500,7 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
         content.removeAllViews();
         int shown = 0;
         for (Apps.App a : all) if (a.shown) shown++;
-        subtitleView.setText(shown + " sur l'accueil, " + all.size() + " au total. OK : afficher ou masquer. "
-                + "Appui long : autres actions.");
+        subtitleView.setText(getString(R.string.apps_count, shown, all.size()) + " " + getString(R.string.apps_hint));
         View toFocus = null;
         boolean[] passes = {true, false};
         for (boolean pass : passes) {
@@ -462,15 +508,15 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
             for (final Apps.App a : all) {
                 if (a.shown != pass) continue;
                 if (!headerDone) {
-                    content.addView(ui.header(pass ? "Sur l'accueil" : "Masqu\u00e9es"));
+                    content.addView(ui.header(getString(pass ? R.string.on_home : R.string.hidden_apps)));
                     headerDone = true;
                 }
-                final Ui.Row row = ui.row(a.label, a.shown ? "Affich\u00e9e" : "Masqu\u00e9e", a.tile,
+                final Ui.Row row = ui.row(a.label, a.shown ? getString(R.string.shown_f) : getString(R.string.hidden_f), a.tile,
                         a.shown ? Ui.TEXT : Ui.DIM, new Runnable() {
                             @Override
                             public void run() {
                                 if (Apps.CALME.equals(a.key)) {
-                                    toast("Cette tuile reste toujours visible.");
+                                    toast(getString(R.string.always_visible));
                                     return;
                                 }
                                 focusKey = a.key;
