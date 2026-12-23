@@ -57,17 +57,33 @@ final class Tailscale {
     /** Ouvre l'appli, apres avoir coupe le VPN si elle ne le supporte pas. */
     static void open(Context c, Intent intent, final Runnable launch) {
         String pkg = intent.getComponent() != null ? intent.getComponent().getPackageName() : intent.getPackage();
-        final boolean pending = connecting != null;
         // Une ouverture en attente est remplacee par la nouvelle.
         if (cutting != null) {
             H.removeCallbacks(cutting);
             cutting = null;
         }
-        if (pkg == null || !pkg.startsWith(NO_VPN) || !(pending || vpnUp())) {
+        if (pkg == null || !pkg.startsWith(NO_VPN) || !(connecting != null || vpnUp())) {
             launch.run();
             return;
         }
-        final Context app = c.getApplicationContext();
+        cut(c.getApplicationContext(), pkg, launch);
+    }
+
+    /** Une appli sans VPN a ete ouverte autrement que par sa tuile (Alexa, applis recentes...). */
+    static void openedElsewhere(final Context app) {
+        H.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                MainActivity m = MaskService.home();
+                // Calme est devant : l'appli a deja ete quittee, ou sa tuile s'en occupe.
+                if (m != null && m.resumed || cutting != null || !(connecting != null || vpnUp())) return;
+                cut(app, NO_VPN, null);
+            }
+        }, 800);
+    }
+
+    static void cut(final Context app, String pkg, final Runnable launch) {
+        final boolean pending = connecting != null;
         if (pending) {
             H.removeCallbacks(connecting);
             connecting = null;
@@ -96,7 +112,7 @@ final class Tailscale {
                 if (cut || now - start > CUT_MAX_MS) {
                     log((cut ? "coupe" : "toujours actif") + " apres " + (now - start) + " ms");
                     cutting = null;
-                    launch.run();
+                    if (launch != null) launch.run();
                     return;
                 }
                 H.postDelayed(this, CUT_CHECK_MS);

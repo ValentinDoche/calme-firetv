@@ -608,11 +608,12 @@ public class MainActivity extends Activity
 
     void open(final Apps.App e) {
         used = true;
-        Tailscale.open(this, e.intent, new Runnable() {
+        final Intent intent = FreeTv.intent(this, e.intent);
+        Tailscale.open(this, intent, new Runnable() {
             @Override
             public void run() {
                 try {
-                    startActivity(e.intent);
+                    startActivity(intent);
                 } catch (Throwable t) {
                     Toast.makeText(MainActivity.this, getString(R.string.cannot_open, e.label), Toast.LENGTH_LONG).show();
                 }

@@ -25,12 +25,15 @@ import java.io.InputStreamReader;
  * Masque de l'accueil Amazon. Fire OS ouvre toujours son accueil quand on appuie sur Home, avant
  * que Launcher Manager n'ouvre Calme. Ce service repere l'appui dans le journal systeme et pose
  * aussitot une image de l'accueil Calme par-dessus, retiree des que Calme est devant.
+ * Il signale aussi l'ouverture de Free TV, pour couper le VPN meme sans passer par sa tuile.
  * Il n'ouvre rien lui-meme. Necessite READ_LOGS et l'affichage par-dessus (donnes par ADB).
  */
 public class MaskService extends Service implements Runnable {
 
     // Le filtre -e de logcat porte sur le message. La ligne du systeme arrive en premier.
-    static final String FILTER = "sendHomePressedIntent|HOME_PRESSED";
+    static final String FILTER = "sendHomePressedIntent|HOME_PRESSED|START u0 .*cmp=net\\.oqee\\.";
+    /** Au lancement, logcat redonne une ancienne ligne : elle ne compte pas pour Free TV. */
+    static final long REPLAY_MS = 1000;
     static final long MAX_SHOWN_MS = 2500;
 
     static MaskService instance;
@@ -182,7 +185,14 @@ public class MaskService extends Service implements Runnable {
                 BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()), 1024);
                 String line;
                 long last = 0;
+                long begin = SystemClock.elapsedRealtime();
                 while (!stop && (line = in.readLine()) != null) {
+                    if (line.indexOf("cmp=" + Tailscale.NO_VPN) >= 0) {
+                        if (SystemClock.elapsedRealtime() - begin > REPLAY_MS) {
+                            Tailscale.openedElsewhere(getApplicationContext());
+                        }
+                        continue;
+                    }
                     if (line.indexOf("sendHomePressedIntent") < 0 && line.indexOf("HOME_PRESSED") < 0) continue;
                     long now = SystemClock.elapsedRealtime();
                     if (now - last < 1500) continue;
