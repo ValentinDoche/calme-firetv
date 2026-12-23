@@ -40,6 +40,8 @@ public class MaskService extends Service implements Runnable {
     Thread thread;
     WindowManager wm;
     ImageView mask;
+    /** Home presse depuis Calme : le masque montre tout l'accueil, premiere tuile selectionnee, sans fondu. */
+    boolean fullMask;
     Bitmap bitmap;
 
     static boolean allowed(Context c) {
@@ -60,7 +62,7 @@ public class MaskService extends Service implements Runnable {
         if (s == null || s.mask == null) return;
         // Le masque ne montre que le fond d'ecran : le contenu attend, puis arrive en fondu.
         MainActivity m = home();
-        if (m != null) m.hideContent();
+        if (m != null && !s.fullMask) m.hideContent();
         s.h.removeCallbacks(s.hide);
         s.h.postDelayed(s.hide, 300);
     }
@@ -118,6 +120,8 @@ public class MaskService extends Service implements Runnable {
             h.removeCallbacks(hide);
             if (mask == null) {
                 MainActivity home = home();
+                fullMask = home != null && home.wasFront();
+                if (fullMask) home.focusFirst();
                 View src = home == null ? null : home.background;
                 ImageView v = new ImageView(MaskService.this);
                 v.setBackgroundColor(0xFF000000);
@@ -128,7 +132,8 @@ public class MaskService extends Service implements Runnable {
                                 || bitmap.getHeight() != src.getHeight()) {
                             bitmap = Bitmap.createBitmap(src.getWidth(), src.getHeight(), Bitmap.Config.ARGB_8888);
                         }
-                        home.drawBackdrop(new Canvas(bitmap));
+                        if (fullMask) MainActivity.rootRef.get().draw(new Canvas(bitmap));
+                        else home.drawBackdrop(new Canvas(bitmap));
                         v.setImageBitmap(bitmap);
                     } catch (Throwable ignored) {
                     }
@@ -144,7 +149,7 @@ public class MaskService extends Service implements Runnable {
                 try {
                     wm.addView(v, lp);
                     mask = v;
-                    Log.i("Calme", "masque pose");
+                    Log.i("Calme", fullMask ? "masque pose (accueil entier)" : "masque pose");
                 } catch (Throwable t) {
                     Log.w("Calme", "masque impossible : " + t);
                 }

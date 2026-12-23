@@ -1,6 +1,6 @@
 # Calme
 
-![Version](https://img.shields.io/badge/version-1.8-1e3a5f)
+![Version](https://img.shields.io/badge/version-1.10-1e3a5f)
 ![Platform](https://img.shields.io/badge/platform-Fire%20TV-ff9900)
 ![Android](https://img.shields.io/badge/Android-5.1%2B%20(API%2022)-3ddc84?logo=android&logoColor=white)
 ![Language](https://img.shields.io/badge/Java-no%20dependencies-b07219)
@@ -10,7 +10,7 @@
 
 A minimalist home screen for Fire TV: wallpaper, big clock, weather and a single row of apps. No ads, no account, no root.
 
-The look is inspired by Hearth, a home screen for LG webOS TVs. The interface is in French.
+The look is inspired by Hearth, a home screen for LG webOS TVs. The interface is available in English, French, Spanish, Italian and German, and follows the Fire TV language by default.
 
 ![Calme home screen](docs/accueil.jpg)
 
@@ -21,7 +21,8 @@ The look is inspired by Hearth, a home screen for LG webOS TVs. The interface is
 - **App manager**: every launchable app, shown or hidden with one press.
 - **Live settings**: the home screen updates behind the panel as you change it.
 - **Amazon home mask**: when you press Home, your wallpaper covers the Amazon home screen, then the content fades in.
-- **Small**: plain Java on Android framework APIs, for an APK of about 50 KB.
+- **Wallpapers and fonts**: eight photos, a gradient and nine fonts, or your own picture.
+- **Light**: plain Java on Android framework APIs, no dependencies.
 
 | Settings | App menu |
 |---|---|
@@ -94,7 +95,7 @@ A brief flash can remain: in tests, the mask appeared 130 to 345 ms after the ke
 
 ## Customization
 
-Most options are in **Réglages** on the home screen. Images are sent from your computer.
+Most options are in **Settings** on the home screen. Images are sent from your computer.
 
 **Wallpaper**
 
@@ -103,7 +104,7 @@ adb push wallpaper.jpg /sdcard/Android/data/tv.calme.launcher/files/wallpaper.jp
 adb shell am start -n tv.calme.launcher/.MainActivity --es reload 1
 ```
 
-**App icon**: push a square image, then pick it in the app menu with **Changer l'icône**.
+**App icon**: push a square image, then pick it in the app menu with **Change icon**.
 
 ```sh
 adb push icon.png /sdcard/Android/data/tv.calme.launcher/files/icons/icon.png
@@ -125,7 +126,7 @@ tools/
 Versions used: JDK 17, Android build-tools 15 and platform 35.
 
 ```sh
-VERSION_CODE=18 VERSION_NAME=1.8 bash launcher/build.sh
+VERSION_CODE=20 VERSION_NAME=1.10 bash launcher/build.sh
 ```
 
 The APK is written to `launcher/build/calme.apk`. A local signing key is created on the first build. Keep it: Android refuses updates signed with a different key.
@@ -149,7 +150,7 @@ The APK is written to `launcher/build/calme.apk`. A local signing key is created
 
 ## Credits
 
-- Wallpaper in the screenshots: [photo](https://unsplash.com/photos/mountains-under-starry-night-850jTF12RSQ) by [Patrick Fore](https://unsplash.com/@patrickian4) on Unsplash, under the [Unsplash License](https://unsplash.com/license).
+- Wallpapers and fonts: see [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
 - Weather data: [Open-Meteo](https://open-meteo.com/).
 - Home button redirection: Launcher Manager Mini by SweenWolf.
 
@@ -159,6 +160,6 @@ If Calme is useful to you, you can [support me on Ko-fi](https://ko-fi.com/valen
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The wallpaper photo and the app logos in the screenshots are not covered by it.
+The code is released under the [MIT License](LICENSE). The wallpaper photos, the fonts and the app logos in the screenshots are not covered by it: see [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
 
 Personal project, not affiliated with Amazon, Google, Free or LG. Names and logos belong to their respective owners.

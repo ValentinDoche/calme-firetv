@@ -36,6 +36,8 @@ find "$OUT/classes" -name '*.class' > "$OUT/classes.txt"
   --lib "$ANDROID_JAR" --output "$OUT/dex" @"$OUT/classes.txt"
 
 "$JAR" uf "$OUT/calme-unsigned.apk" -C "$OUT/dex" classes.dex
+# Pas avec aapt2 -A : sous Windows il ecrit des chemins en "\", illisibles pour Android.
+"$JAR" uf "$OUT/calme-unsigned.apk" -C "$HERE" assets
 "${BT}zipalign.exe" -f 4 "$OUT/calme-unsigned.apk" "$OUT/calme-aligned.apk"
 
 # Cle de signature locale (debug), creee une seule fois et gardee hors de build/.

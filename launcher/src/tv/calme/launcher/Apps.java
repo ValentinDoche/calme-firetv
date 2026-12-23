@@ -380,4 +380,16 @@ final class Apps {
         }
         return out;
     }
+
+    /** Copie de l'image avec des coins arrondis (rayon en part de la largeur). */
+    static Bitmap rounded(Bitmap b, float ratio) {
+        Bitmap out = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_8888);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new android.graphics.BitmapShader(b, android.graphics.Shader.TileMode.CLAMP,
+                android.graphics.Shader.TileMode.CLAMP));
+        float r = b.getWidth() * ratio;
+        new android.graphics.Canvas(out).drawRoundRect(
+                new android.graphics.RectF(0, 0, b.getWidth(), b.getHeight()), r, r, p);
+        return out;
+    }
 }

@@ -9,8 +9,6 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
-import android.graphics.Outline;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -20,7 +18,6 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
@@ -65,6 +62,31 @@ public class MainActivity extends Activity
         if (centerBox.getAlpha() >= 1f && bottomBox.getAlpha() >= 1f) return;
         centerBox.animate().alpha(1f).setDuration(450).start();
         bottomBox.animate().alpha(1f).setStartDelay(120).setDuration(450).start();
+    }
+
+    long pausedAt;
+
+    /** Vrai si l'accueil Calme etait devant au moment de l'appui sur Home (Fire OS vient de le recouvrir). */
+    boolean wasFront() {
+        return resumed || android.os.SystemClock.elapsedRealtime() - pausedAt < 1000;
+    }
+
+    /** Selectionne la premiere tuile, sans animation. */
+    void focusFirst() {
+        Ui.closeCard();
+        if (movingKey != null) {
+            endMove();
+            populateRow();
+        }
+        if (row.getChildCount() == 0) return;
+        row.getChildAt(0).requestFocus();
+        scroller.scrollTo(0, 0);
+        for (int i = 0; i < row.getChildCount(); i++) {
+            View frame = ((LinearLayout) row.getChildAt(i)).getChildAt(0);
+            frame.animate().cancel();
+            frame.setScaleX(i == 0 ? 1.13f : 1f);
+            frame.setScaleY(i == 0 ? 1.13f : 1f);
+        }
     }
 
     SharedPreferences prefs;
@@ -143,7 +165,8 @@ public class MainActivity extends Activity
         prefs.registerOnSharedPreferenceChangeListener(this);
 
         loadApps();
-        handleIntent(getIntent());
+        // Pas apres un recreate() : l'ancienne commande annulerait le reglage qui vient de changer.
+        if (savedInstanceState == null) handleIntent(getIntent());
         MaskService.sync(this);
     }
 
@@ -173,6 +196,7 @@ public class MainActivity extends Activity
     @Override
     protected void onPause() {
         resumed = false;
+        pausedAt = android.os.SystemClock.elapsedRealtime();
         h.removeCallbacks(weatherTick);
         super.onPause();
     }
@@ -215,6 +239,7 @@ public class MainActivity extends Activity
         }
         if (intent.hasExtra("wallpaper")) ed.putString("wallpaper", intent.getStringExtra("wallpaper"));
         if (intent.hasExtra("lang")) ed.putString("lang", intent.getStringExtra("lang"));
+        if (intent.hasExtra("font")) ed.putString("font", intent.getStringExtra("font"));
         ed.apply();
         if (intent.hasExtra("reload")) {
             wallpaperLoaded = null;
@@ -231,7 +256,7 @@ public class MainActivity extends Activity
         } else if (key.equals("clockTop") || key.equals("clockSize") || key.equals("clock24")
                 || key.equals("showDate") || key.equals("scrim")) {
             applyLook();
-        } else if (key.equals("lang")) {
+        } else if (key.equals("lang") || key.equals("font")) {
             recreate();
         } else if (key.equals("maskOn")) {
             MaskService.sync(this);
@@ -269,7 +294,8 @@ public class MainActivity extends Activity
         root.addView(centerBox, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
 
         clockView = new TextClock(this);
-        clockView.setTypeface(Typeface.create("sans-serif-thin", Typeface.NORMAL));
+        clockView.setTypeface(Fonts.clock);
+        clockView.setFontFeatureSettings("lnum");
         clockView.setTextColor(Color.WHITE);
         clockView.setIncludeFontPadding(false);
         clockView.setLetterSpacing(0.02f);
@@ -282,6 +308,7 @@ public class MainActivity extends Activity
         dateView.setFormat12Hour(datePattern);
         dateView.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(34));
         dateView.setTypeface(Ui.light());
+        dateView.setFontFeatureSettings("lnum");
         dateView.setTextColor(0xF0FFFFFF);
         dateView.setLetterSpacing(0.05f);
         dateView.setShadowLayer(px(10), 0, px(1), 0x80000000);
@@ -292,6 +319,7 @@ public class MainActivity extends Activity
         weatherView = new TextView(this);
         weatherView.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(28));
         weatherView.setTypeface(Ui.light());
+        weatherView.setFontFeatureSettings("lnum");
         weatherView.setTextColor(0xD9FFFFFF);
         weatherView.setLetterSpacing(0.04f);
         weatherView.setShadowLayer(px(10), 0, px(1), 0x80000000);
@@ -353,24 +381,17 @@ public class MainActivity extends Activity
         showWeather();
     }
 
-    File wallpaperFile() {
+    void loadWallpaper() {
         File base = getExternalFilesDir(null);
-        if (base == null) return null;
         File legacy = new File(base, "wallpaper.jpg");
         if (!legacy.exists()) legacy = new File(base, "wallpaper.png");
-        String choice = prefs.getString("wallpaper", legacy.exists() ? "#legacy" : "#none");
-        if ("#none".equals(choice)) return null;
-        if ("#legacy".equals(choice)) return legacy.exists() ? legacy : null;
-        File f = new File(new File(base, "wallpapers"), choice);
-        return f.exists() ? f : null;
-    }
-
-    void loadWallpaper() {
-        final File file = wallpaperFile();
-        String id = file == null ? "none" : file.getPath() + "@" + file.lastModified();
+        String choice = prefs.getString("wallpaper", legacy.exists() ? "#legacy" : Walls.DEFAULT);
+        final String asset = choice.startsWith("@") ? "wallpapers/" + choice.substring(1) + ".jpg" : null;
+        final File file = "#legacy".equals(choice) ? legacy : new File(new File(base, "wallpapers"), choice);
+        final String id = asset != null ? asset : file.exists() ? file.getPath() + "@" + file.lastModified() : "none";
         if (id.equals(wallpaperLoaded)) return;
         wallpaperLoaded = id;
-        if (file == null) {
+        if (id.equals("none")) {
             background.setImageDrawable(null);
             background.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                     new int[]{0xFF0A1830, 0xFF163E63, 0xFF0B2338, 0xFF060B14}));
@@ -380,20 +401,28 @@ public class MainActivity extends Activity
             @Override
             public void run() {
                 try {
-                    BitmapFactory.Options o = new BitmapFactory.Options();
-                    o.inJustDecodeBounds = true;
-                    BitmapFactory.decodeFile(file.getPath(), o);
-                    int targetW = getResources().getDisplayMetrics().widthPixels;
-                    int sample = 1;
-                    while (o.outWidth / (sample * 2) >= targetW) sample *= 2;
-                    o = new BitmapFactory.Options();
-                    o.inSampleSize = sample;
-                    final Bitmap b = BitmapFactory.decodeFile(file.getPath(), o);
+                    final Bitmap b;
+                    if (asset != null) {
+                        java.io.InputStream in = getAssets().open(asset);
+                        b = BitmapFactory.decodeStream(in);
+                        in.close();
+                    } else {
+                        BitmapFactory.Options o = new BitmapFactory.Options();
+                        o.inJustDecodeBounds = true;
+                        BitmapFactory.decodeFile(file.getPath(), o);
+                        int targetW = getResources().getDisplayMetrics().widthPixels;
+                        int sample = 1;
+                        while (o.outWidth / (sample * 2) >= targetW) sample *= 2;
+                        o = new BitmapFactory.Options();
+                        o.inSampleSize = sample;
+                        b = BitmapFactory.decodeFile(file.getPath(), o);
+                    }
                     if (b == null) return;
                     h.post(new Runnable() {
                         @Override
                         public void run() {
-                            background.setImageBitmap(b);
+                            // Un autre fond a pu etre choisi pendant le chargement.
+                            if (id.equals(wallpaperLoaded)) background.setImageBitmap(b);
                         }
                     });
                 } catch (Throwable ignored) {
@@ -475,13 +504,8 @@ public class MainActivity extends Activity
             frame.addView(border, new FrameLayout.LayoutParams(size + pad * 2, size + pad * 2, Gravity.CENTER));
             frame.addView(icon, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
         } else {
-            icon.setOutlineProvider(new ViewOutlineProvider() {
-                @Override
-                public void getOutline(View view, Outline outline) {
-                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
-                }
-            });
-            icon.setClipToOutline(true);
+            // Coins arrondis dans l'image meme : ils restent justes quand le masque recopie l'ecran.
+            icon.setImageBitmap(Apps.rounded(e.tile, 0.2f));
             frame.addView(icon, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
             border = new View(this);
             GradientDrawable ring = new GradientDrawable();
@@ -496,6 +520,7 @@ public class MainActivity extends Activity
 
         final TextView label = new TextView(this);
         label.setText(e.label);
+        label.setTypeface(Fonts.regular);
         label.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(21));
         label.setTextColor(Color.WHITE);
         label.setAlpha(0.72f);

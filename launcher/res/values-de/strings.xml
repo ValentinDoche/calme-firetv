@@ -7,7 +7,7 @@
     <string name="language">Sprache</string>
     <string name="language_auto">Wie Fire TV</string>
     <string name="wallpaper">Hintergrundbild</string>
-    <string name="wall_gradient">Blauer Verlauf</string>
+    <string name="wall_gradient">Verlauf</string>
     <string name="wall_sent">Mein Bild</string>
     <string name="dim">Hintergrund abdunkeln</string>
     <string name="dim_low">Leicht</string>
@@ -92,4 +92,13 @@
     <string name="wx_showers">Regenschauer</string>
     <string name="wx_snow_showers">Schneeschauer</string>
     <string name="wx_storm">Gewitter</string>
+    <string name="font">Schriftart</string>
+    <string name="wall_mountains">Berge unter Sternen</string>
+    <string name="wall_neon">Neon</string>
+    <string name="wall_liquid">Flüssig</string>
+    <string name="wall_ink">Tinte</string>
+    <string name="wall_earth">Erde</string>
+    <string name="wall_moon">Mond</string>
+    <string name="wall_stars">Sterne</string>
+    <string name="wall_galaxy">Galaxie</string>
 </resources>

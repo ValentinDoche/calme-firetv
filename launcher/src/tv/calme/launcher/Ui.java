@@ -43,6 +43,7 @@ final class Ui {
         this.c = c;
         DisplayMetrics m = c.getResources().getDisplayMetrics();
         u = Math.min(m.widthPixels, m.heightPixels) / 1080f;
+        Fonts.use(c);
     }
 
     int px(float v) {
@@ -50,7 +51,7 @@ final class Ui {
     }
 
     static Typeface light() {
-        return Typeface.create("sans-serif-light", Typeface.NORMAL);
+        return Fonts.light;
     }
 
     GradientDrawable round(int color, float radius) {
@@ -63,6 +64,9 @@ final class Ui {
     TextView text(CharSequence s, float size, int color) {
         TextView t = new TextView(c);
         t.setText(s);
+        t.setTypeface(Fonts.regular);
+        // Chiffres alignes, pour les polices qui ont des chiffres elzeviriens.
+        t.setFontFeatureSettings("lnum");
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size));
         t.setTextColor(color);
         t.setIncludeFontPadding(false);
@@ -91,7 +95,7 @@ final class Ui {
 
     /** Ligne selectionnable : pictogramme facultatif, titre, valeur a droite. */
     static class Row extends LinearLayout {
-        TextView title, value;
+        TextView title, value, note;
 
         Row(Context c) {
             super(c);
@@ -99,6 +103,12 @@ final class Ui {
 
         void setValue(String v) {
             value.setText(v == null ? "" : v);
+        }
+
+        /** Petite mention sous la valeur. */
+        void setNote(String s) {
+            note.setText(s);
+            note.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
         }
     }
 
@@ -135,7 +145,16 @@ final class Ui {
         r.value.setMaxWidth(px(380));
         LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(-2, -2);
         vlp.leftMargin = px(20);
-        r.addView(r.value, vlp);
+        LinearLayout right = column();
+        right.setGravity(Gravity.END);
+        right.addView(r.value, new LinearLayout.LayoutParams(-2, -2));
+        r.note = text("", 18, FAINT);
+        r.note.setSingleLine(true);
+        r.note.setVisibility(View.GONE);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
+        nlp.topMargin = px(5);
+        right.addView(r.note, nlp);
+        r.addView(right, vlp);
         if (onClick != null) {
             r.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -146,6 +165,16 @@ final class Ui {
         }
         r.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
         return r;
+    }
+
+    static java.lang.ref.WeakReference<Dialog> lastCard;
+
+    static void closeCard() {
+        Dialog d = lastCard == null ? null : lastCard.get();
+        try {
+            if (d != null && d.isShowing()) d.dismiss();
+        } catch (RuntimeException ignored) {
+        }
     }
 
     /** Fenetre plein ecran assombrie, avec une carte centree qui defile si elle est trop haute. */
@@ -162,6 +191,7 @@ final class Ui {
         scroll.addView(content, new FrameLayout.LayoutParams(-1, -2));
         root.addView(scroll, new FrameLayout.LayoutParams(px(widthUnits), -2, Gravity.CENTER));
         d.setContentView(root);
+        lastCard = new java.lang.ref.WeakReference<Dialog>(d);
         return d;
     }
 
@@ -185,6 +215,7 @@ final class Ui {
         in.setSelection(in.getText().length());
         in.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(30));
         in.setTextColor(TEXT);
+        in.setTypeface(Fonts.regular);
         in.setBackground(round(0x26FFFFFF, 16));
         in.setPadding(px(26), px(22), px(26), px(22));
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(-1, -2);

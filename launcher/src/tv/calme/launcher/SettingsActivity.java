@@ -32,6 +32,7 @@ import android.widget.Toast;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Reglages : panneau a droite, l'accueil reste visible a gauche et change en direct. */
@@ -324,6 +325,10 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
         final List<String> wallNames = new ArrayList<String>();
         wallValues.add("#none");
         wallNames.add(getString(R.string.wall_gradient));
+        for (int i = 0; i < Walls.IDS.length; i++) {
+            wallValues.add("@" + Walls.IDS[i]);
+            wallNames.add(getString(Walls.NAMES[i]));
+        }
         File base = getExternalFilesDir(null);
         if (base != null && (new File(base, "wallpaper.jpg").exists() || new File(base, "wallpaper.png").exists())) {
             wallValues.add("#legacy");
@@ -333,17 +338,29 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
             wallValues.add(f);
             wallNames.add(f.replaceAll("\\.[A-Za-z]+$", ""));
         }
-        String currentWall = prefs.getString("wallpaper", wallValues.contains("#legacy") ? "#legacy" : "#none");
-        Ui.Row first = cycle(getString(R.string.wallpaper), wallNames.toArray(new String[0]), wallValues.indexOf(currentWall),
+        String currentWall = prefs.getString("wallpaper", wallValues.contains("#legacy") ? "#legacy" : Walls.DEFAULT);
+        final Ui.Row[] wall = new Ui.Row[1];
+        wall[0] = cycle(getString(R.string.wallpaper), wallNames.toArray(new String[0]), wallValues.indexOf(currentWall),
                 new Choice() {
                     @Override
                     public void pick(int index) {
                         prefs.edit().putString("wallpaper", wallValues.get(index)).apply();
+                        wall[0].setNote(Walls.credit(wallValues.get(index)));
                     }
                 });
-        content.addView(first);
+        wall[0].setNote(Walls.credit(currentWall));
+        content.addView(wall[0]);
         content.addView(cycleInt(getString(R.string.dim), "scrim", 1,
                 new String[]{getString(R.string.dim_low), getString(R.string.dim_mid), getString(R.string.dim_high)}, new int[]{0, 1, 2}));
+        String font = prefs.getString("font", "");
+        String fontName = Fonts.NAMES[Math.max(0, Arrays.asList(Fonts.IDS).indexOf(font))];
+        Ui.Row fontRow = ui.row(getString(R.string.font), fontName, null, Ui.TEXT, new Runnable() {
+            @Override
+            public void run() {
+                choose(getString(R.string.font), "font", Fonts.IDS, Fonts.NAMES);
+            }
+        });
+        content.addView(fontRow);
         content.addView(cycleInt(getString(R.string.clock_pos), "clockTop", 150,
                 new String[]{getString(R.string.pos_top), getString(R.string.pos_high), getString(R.string.pos_mid), getString(R.string.pos_center)}, new int[]{70, 150, 270, 360}));
         content.addView(cycleInt(getString(R.string.clock_size), "clockSize", 176,
@@ -391,7 +408,14 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
                 lang < 0 ? getString(R.string.language_auto) : Lang.NAMES[lang], null, Ui.TEXT, new Runnable() {
                     @Override
                     public void run() {
-                        chooseLanguage();
+                        String[] ids = new String[Lang.NAMES.length + 1], names = new String[ids.length];
+                        ids[0] = "";
+                        names[0] = getString(R.string.language_auto);
+                        for (int i = 1; i < ids.length; i++) {
+                            ids[i] = Lang.CODES.get(i - 1);
+                            names[i] = Lang.NAMES[i - 1];
+                        }
+                        choose(getString(R.string.language), "lang", ids, names);
                     }
                 });
         content.addView(langRow);
@@ -411,37 +435,45 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
         } catch (Throwable ignored) {
         }
         content.addView(ui.row(getString(R.string.version), "Calme " + version, null, Ui.DIM, null));
-        (focusLang ? langRow : first).requestFocus();
-        focusLang = false;
+        ("lang".equals(focusPref) ? langRow : "font".equals(focusPref) ? fontRow : wall[0]).requestFocus();
+        focusPref = null;
     }
 
-    static boolean focusLang;
+    /** Reglage a retrouver sous le focus quand l'ecran se recree (langue, police). */
+    static String focusPref;
 
-    void chooseLanguage() {
+    /** Liste a choix unique. Les polices sont chacune ecrites dans leur propre style. */
+    void choose(String title, final String pref, String[] ids, String[] names) {
         LinearLayout col = ui.column();
-        TextView t = ui.text(getString(R.string.language), 32, Ui.TEXT);
+        TextView t = ui.text(title, 32, Ui.TEXT);
         t.setTypeface(Ui.light());
         t.setPadding(ui.px(26), ui.px(14), ui.px(26), ui.px(18));
         col.addView(t);
         final android.app.Dialog[] box = new android.app.Dialog[1];
-        final String current = prefs.getString("lang", "");
+        final String current = prefs.getString(pref, "");
         View selected = null;
-        for (int i = -1; i < Lang.NAMES.length; i++) {
-            final String code = i < 0 ? "" : Lang.CODES.get(i);
-            Ui.Row r = ui.row(i < 0 ? getString(R.string.language_auto) : Lang.NAMES[i],
-                    code.equals(current) ? "\u2713" : null, null, Ui.TEXT, new Runnable() {
-                        @Override
-                        public void run() {
-                            box[0].dismiss();
-                            if (code.equals(current)) return;
-                            focusLang = true;
-                            // L'accueil, derriere, se recree de son cote en voyant changer ce reglage.
-                            prefs.edit().putString("lang", code).apply();
-                            recreate();
-                        }
-                    });
+        for (int i = 0; i < ids.length; i++) {
+            final String id = ids[i];
+            Ui.Row r = ui.row(names[i], id.equals(current) ? "\u2713" : null, null, Ui.TEXT, new Runnable() {
+                @Override
+                public void run() {
+                    box[0].dismiss();
+                    if (id.equals(current)) return;
+                    focusPref = pref;
+                    // L'accueil, derriere, se recree de son cote en voyant changer ce reglage.
+                    prefs.edit().putString(pref, id).apply();
+                    recreate();
+                }
+            });
+            if (pref.equals("font")) {
+                r.title.setTypeface(Fonts.load(this, id, "regular"));
+                if (!id.equals(current)) {
+                    r.value.setTypeface(Fonts.load(this, id, "regular"));
+                    r.setValue("12:34");
+                }
+            }
             col.addView(r);
-            if (code.equals(current)) selected = r;
+            if (id.equals(current)) selected = r;
         }
         box[0] = ui.card(this, col, 620);
         box[0].show();

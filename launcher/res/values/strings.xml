@@ -7,7 +7,7 @@
     <string name="language">Language</string>
     <string name="language_auto">Same as Fire TV</string>
     <string name="wallpaper">Wallpaper</string>
-    <string name="wall_gradient">Blue gradient</string>
+    <string name="wall_gradient">Gradient</string>
     <string name="wall_sent">My picture</string>
     <string name="dim">Dim wallpaper</string>
     <string name="dim_low">Light</string>
@@ -92,4 +92,13 @@
     <string name="wx_showers">Showers</string>
     <string name="wx_snow_showers">Snow showers</string>
     <string name="wx_storm">Thunderstorm</string>
+    <string name="font">Font</string>
+    <string name="wall_mountains">Mountains under starry night</string>
+    <string name="wall_neon">Neon</string>
+    <string name="wall_liquid">Liquid</string>
+    <string name="wall_ink">Ink</string>
+    <string name="wall_earth">Earth</string>
+    <string name="wall_moon">Moon</string>
+    <string name="wall_stars">Stars</string>
+    <string name="wall_galaxy">Galaxy</string>
 </resources>

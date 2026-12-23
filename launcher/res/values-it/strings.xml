@@ -7,7 +7,7 @@
     <string name="language">Lingua</string>
     <string name="language_auto">Come Fire TV</string>
     <string name="wallpaper">Sfondo</string>
-    <string name="wall_gradient">Sfumatura blu</string>
+    <string name="wall_gradient">Sfumatura</string>
     <string name="wall_sent">La mia immagine</string>
     <string name="dim">Scurisci lo sfondo</string>
     <string name="dim_low">Leggero</string>
@@ -92,4 +92,13 @@
     <string name="wx_showers">Rovesci</string>
     <string name="wx_snow_showers">Rovesci di neve</string>
     <string name="wx_storm">Temporale</string>
+    <string name="font">Carattere</string>
+    <string name="wall_mountains">Montagne sotto le stelle</string>
+    <string name="wall_neon">Neon</string>
+    <string name="wall_liquid">Liquido</string>
+    <string name="wall_ink">Inchiostro</string>
+    <string name="wall_earth">Terra</string>
+    <string name="wall_moon">Luna</string>
+    <string name="wall_stars">Stelle</string>
+    <string name="wall_galaxy">Galassia</string>
 </resources>

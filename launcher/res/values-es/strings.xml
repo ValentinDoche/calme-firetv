@@ -7,7 +7,7 @@
     <string name="language">Idioma</string>
     <string name="language_auto">Igual que Fire TV</string>
     <string name="wallpaper">Fondo de pantalla</string>
-    <string name="wall_gradient">Degradado azul</string>
+    <string name="wall_gradient">Degradado</string>
     <string name="wall_sent">Mi imagen</string>
     <string name="dim">Oscurecer el fondo</string>
     <string name="dim_low">Ligero</string>
@@ -92,4 +92,13 @@
     <string name="wx_showers">Chubascos</string>
     <string name="wx_snow_showers">Chubascos de nieve</string>
     <string name="wx_storm">Tormenta</string>
+    <string name="font">Fuente</string>
+    <string name="wall_mountains">Montañas bajo las estrellas</string>
+    <string name="wall_neon">Neón</string>
+    <string name="wall_liquid">Líquido</string>
+    <string name="wall_ink">Tinta</string>
+    <string name="wall_earth">Tierra</string>
+    <string name="wall_moon">Luna</string>
+    <string name="wall_stars">Estrellas</string>
+    <string name="wall_galaxy">Galaxia</string>
 </resources>
