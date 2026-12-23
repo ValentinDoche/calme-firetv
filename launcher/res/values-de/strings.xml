@@ -111,4 +111,5 @@
     <string name="image_bad">Dieses Bild kann nicht verwendet werden.</string>
     <string name="storage_denied">Calme braucht Zugriff auf Dateien, um deine Bilder anzuzeigen.</string>
     <string name="no_images">Noch keine Bilder gespeichert.</string>
+    <string name="tailscale_boot">Beim Start verbinden</string>
 </resources>

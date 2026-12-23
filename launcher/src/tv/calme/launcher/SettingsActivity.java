@@ -407,6 +407,11 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
         content.addView(ui.header(getString(R.string.home_button)));
         content.addView(toggle(getString(R.string.mask_amazon), "maskOn", true, getString(R.string.yes), getString(R.string.no)));
 
+        if (Tailscale.installed(this)) {
+            content.addView(ui.header("Tailscale"));
+            content.addView(toggle(getString(R.string.tailscale_boot), Tailscale.PREF, false, getString(R.string.yes), getString(R.string.no)));
+        }
+
         content.addView(ui.header(getString(R.string.system)));
         final int lang = Lang.CODES.indexOf(prefs.getString("lang", ""));
         Ui.Row langRow = ui.row(getString(R.string.language),
