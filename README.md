@@ -6,6 +6,7 @@
 ![Language](https://img.shields.io/badge/Java-no%20dependencies-b07219)
 ![Root](https://img.shields.io/badge/root-not%20required-2ea44f)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/valentindoche/donate)
 
 A minimalist home screen for Fire TV: wallpaper, big clock, weather and a single row of apps. No ads, no account, no root.
 
@@ -151,6 +152,10 @@ The APK is written to `launcher/build/calme.apk`. A local signing key is created
 - Wallpaper in the screenshots: [photo](https://unsplash.com/photos/mountains-under-starry-night-850jTF12RSQ) by [Patrick Fore](https://unsplash.com/@patrickian4) on Unsplash, under the [Unsplash License](https://unsplash.com/license).
 - Weather data: [Open-Meteo](https://open-meteo.com/).
 - Home button redirection: Launcher Manager Mini by SweenWolf.
+
+## Support
+
+If Calme is useful to you, you can [support me on Ko-fi](https://ko-fi.com/valentindoche/donate).
 
 ## License
 
