@@ -206,6 +206,7 @@ public class MainActivity extends Activity
         super.onResume();
         resumed = true;
         MaskService.homeShown();
+        Tailscale.resume(this);
         loadWallpaper();
         h.removeCallbacks(weatherTick);
         weatherTick.run();
@@ -605,13 +606,18 @@ public class MainActivity extends Activity
     /** Une appli a ete ouverte : le demarrage ne doit plus ramener Calme devant. */
     static boolean used;
 
-    void open(Apps.App e) {
+    void open(final Apps.App e) {
         used = true;
-        try {
-            startActivity(e.intent);
-        } catch (Throwable t) {
-            Toast.makeText(this, getString(R.string.cannot_open, e.label), Toast.LENGTH_LONG).show();
-        }
+        Tailscale.open(this, e.intent, new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    startActivity(e.intent);
+                } catch (Throwable t) {
+                    Toast.makeText(MainActivity.this, getString(R.string.cannot_open, e.label), Toast.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 
     // ------------------------------------------------------------------ deplacement d'une tuile
