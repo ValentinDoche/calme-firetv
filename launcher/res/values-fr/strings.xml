@@ -70,7 +70,6 @@
     <string name="change_icon">Changer l\'icône</string>
     <string name="icon_of">Icône de %1$s</string>
     <string name="icon_original">Icône d\'origine</string>
-    <string name="no_images">Aucune image disponible. Les images se déposent dans le dossier icons de Calme sur la Stick, depuis le PC.</string>
     <string name="hide_home">Masquer de l\'accueil</string>
     <string name="show_home">Afficher sur l\'accueil</string>
     <string name="app_hidden">%1$s masquée. Pour la retrouver : Réglages, Gérer les applis.</string>
@@ -101,4 +100,15 @@
     <string name="wall_moon">Lune</string>
     <string name="wall_stars">Étoiles</string>
     <string name="wall_galaxy">Galaxie</string>
+    <string name="browse">Parcourir les fichiers</string>
+    <string name="browse_sub">Fire TV, clé USB</string>
+    <string name="storage">Stockage</string>
+    <string name="storage_internal">Stockage de la Fire TV</string>
+    <string name="storage_usb">Clé USB</string>
+    <string name="folder_up">Dossier parent</string>
+    <string name="folder_empty">Aucune image dans ce dossier.</string>
+    <string name="folder_limit">Seules les %1$d premières images sont affichées.</string>
+    <string name="image_bad">Cette image est inutilisable.</string>
+    <string name="storage_denied">Calme a besoin de l\'accès aux fichiers pour afficher tes images.</string>
+    <string name="no_images">Aucune image enregistrée pour l\'instant.</string>
 </resources>

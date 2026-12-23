@@ -1,6 +1,6 @@
 # Calme
 
-![Version](https://img.shields.io/badge/version-1.10-1e3a5f)
+![Version](https://img.shields.io/badge/version-1.11-1e3a5f)
 ![Platform](https://img.shields.io/badge/platform-Fire%20TV-ff9900)
 ![Android](https://img.shields.io/badge/Android-5.1%2B%20(API%2022)-3ddc84?logo=android&logoColor=white)
 ![Language](https://img.shields.io/badge/Java-no%20dependencies-b07219)
@@ -95,7 +95,7 @@ A brief flash can remain: in tests, the mask appeared 130 to 345 ms after the ke
 
 ## Customization
 
-Most options are in **Settings** on the home screen. Images are sent from your computer.
+Most options are in **Settings** on the home screen. Your own wallpaper is sent from your computer.
 
 **Wallpaper**
 
@@ -104,7 +104,7 @@ adb push wallpaper.jpg /sdcard/Android/data/tv.calme.launcher/files/wallpaper.jp
 adb shell am start -n tv.calme.launcher/.MainActivity --es reload 1
 ```
 
-**App icon**: push a square image, then pick it in the app menu with **Change icon**.
+**App icon**: in the app menu, choose **Change icon**, then **Browse files** to pick a picture from the Fire TV storage or a USB drive. You can also push a square image from your computer:
 
 ```sh
 adb push icon.png /sdcard/Android/data/tv.calme.launcher/files/icons/icon.png
@@ -126,7 +126,7 @@ tools/
 Versions used: JDK 17, Android build-tools 15 and platform 35.
 
 ```sh
-VERSION_CODE=20 VERSION_NAME=1.10 bash launcher/build.sh
+VERSION_CODE=21 VERSION_NAME=1.11 bash launcher/build.sh
 ```
 
 The APK is written to `launcher/build/calme.apk`. A local signing key is created on the first build. Keep it: Android refuses updates signed with a different key.
@@ -138,6 +138,7 @@ The APK is written to `launcher/build/calme.apk`. A local signing key is created
 | `INTERNET` | Weather from [Open-Meteo](https://open-meteo.com/). Only the city you type and its coordinates are sent. |
 | `READ_LOGS` | Detects the Home key press in the system log. Log lines are not stored or sent. |
 | `SYSTEM_ALERT_WINDOW` | Shows the wallpaper over the Amazon home screen. |
+| `READ_EXTERNAL_STORAGE` | Lists your pictures in the icon file browser. Asked the first time you open it. |
 | `RECEIVE_BOOT_COMPLETED` | Restarts the mask after a reboot. |
 
 `READ_LOGS` and `SYSTEM_ALERT_WINDOW` are only needed for the mask. There are no ads or analytics.

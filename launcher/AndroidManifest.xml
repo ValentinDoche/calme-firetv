@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Demandee a l'ouverture de l'explorateur de fichiers (choix d'une icone). -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <!-- Donnee par ADB : sert a reperer l'appui sur Home pour masquer l'accueil Amazon. -->
     <uses-permission android:name="android.permission.READ_LOGS" />
 

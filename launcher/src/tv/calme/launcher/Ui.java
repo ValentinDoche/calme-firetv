@@ -34,7 +34,7 @@ final class Ui {
     static final int DANGER = 0xFFFF8A80;
 
     static final int G_MOVE = 0, G_EDIT = 1, G_IMAGE = 2, G_HIDE = 3, G_SHOW = 4, G_TRASH = 5, G_INFO = 6,
-            G_CHECK = 7, G_NEXT = 8;
+            G_CHECK = 7, G_NEXT = 8, G_FOLDER = 9, G_UP = 10;
 
     final Context c;
     final float u;
@@ -96,6 +96,7 @@ final class Ui {
     /** Ligne selectionnable : pictogramme facultatif, titre, valeur a droite. */
     static class Row extends LinearLayout {
         TextView title, value, note;
+        ImageView image;
 
         Row(Context c) {
             super(c);
@@ -133,6 +134,7 @@ final class Ui {
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(icon.getWidth(), icon.getHeight());
             ilp.rightMargin = px(24);
             r.addView(iv, ilp);
+            r.image = iv;
         }
         r.title = text(title, 27, color);
         r.title.setSingleLine(true);
@@ -315,6 +317,20 @@ final class Ui {
                 path.moveTo(s * .40f, s * .26f);
                 path.lineTo(s * .64f, s * .50f);
                 path.lineTo(s * .40f, s * .74f);
+                break;
+            case G_FOLDER:
+                path.moveTo(s * .14f, s * .76f);
+                path.lineTo(s * .14f, s * .26f);
+                path.lineTo(s * .40f, s * .26f);
+                path.lineTo(s * .48f, s * .36f);
+                path.lineTo(s * .86f, s * .36f);
+                path.lineTo(s * .86f, s * .76f);
+                path.close();
+                break;
+            case G_UP:
+                line(path, s, .5f, .22f, .5f, .78f);
+                line(path, s, .5f, .22f, .28f, .44f);
+                line(path, s, .5f, .22f, .72f, .44f);
                 break;
             default:
                 break;

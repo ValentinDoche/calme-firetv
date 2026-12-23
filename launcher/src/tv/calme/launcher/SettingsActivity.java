@@ -235,6 +235,11 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
     }
 
     @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        FileBrowser.onPermission(this, request, results);
+    }
+
+    @Override
     protected void onDestroy() {
         prefs.unregisterOnSharedPreferenceChangeListener(blurListener);
         super.onDestroy();

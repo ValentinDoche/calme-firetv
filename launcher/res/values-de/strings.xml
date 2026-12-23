@@ -70,7 +70,6 @@
     <string name="change_icon">Symbol ändern</string>
     <string name="icon_of">Symbol für %1$s</string>
     <string name="icon_original">Originalsymbol</string>
-    <string name="no_images">Keine Bilder vorhanden. Kopiere sie von einem Computer in den Ordner icons von Calme auf dem Fire TV.</string>
     <string name="hide_home">Vom Startbildschirm entfernen</string>
     <string name="show_home">Auf dem Startbildschirm zeigen</string>
     <string name="app_hidden">%1$s ist ausgeblendet. Wieder anzeigen: Einstellungen, Apps verwalten.</string>
@@ -101,4 +100,15 @@
     <string name="wall_moon">Mond</string>
     <string name="wall_stars">Sterne</string>
     <string name="wall_galaxy">Galaxie</string>
+    <string name="browse">Dateien durchsuchen</string>
+    <string name="browse_sub">Fire TV, USB</string>
+    <string name="storage">Speicher</string>
+    <string name="storage_internal">Fire TV-Speicher</string>
+    <string name="storage_usb">USB-Stick</string>
+    <string name="folder_up">Übergeordneter Ordner</string>
+    <string name="folder_empty">Keine Bilder in diesem Ordner.</string>
+    <string name="folder_limit">Nur die ersten %1$d Bilder werden angezeigt.</string>
+    <string name="image_bad">Dieses Bild kann nicht verwendet werden.</string>
+    <string name="storage_denied">Calme braucht Zugriff auf Dateien, um deine Bilder anzuzeigen.</string>
+    <string name="no_images">Noch keine Bilder gespeichert.</string>
 </resources>

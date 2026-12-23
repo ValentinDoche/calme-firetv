@@ -171,6 +171,11 @@ public class MainActivity extends Activity
     }
 
     @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        FileBrowser.onPermission(this, request, results);
+    }
+
+    @Override
     protected void onDestroy() {
         prefs.unregisterOnSharedPreferenceChangeListener(this);
         unregisterReceiver(packageReceiver);

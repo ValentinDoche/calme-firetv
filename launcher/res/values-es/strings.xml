@@ -70,7 +70,6 @@
     <string name="change_icon">Cambiar icono</string>
     <string name="icon_of">Icono de %1$s</string>
     <string name="icon_original">Icono original</string>
-    <string name="no_images">No hay imágenes. Cópialas desde un ordenador a la carpeta icons de Calme en el Fire TV.</string>
     <string name="hide_home">Ocultar del inicio</string>
     <string name="show_home">Mostrar en el inicio</string>
     <string name="app_hidden">%1$s está oculta. Para recuperarla: Ajustes, Gestionar apps.</string>
@@ -101,4 +100,15 @@
     <string name="wall_moon">Luna</string>
     <string name="wall_stars">Estrellas</string>
     <string name="wall_galaxy">Galaxia</string>
+    <string name="browse">Explorar archivos</string>
+    <string name="browse_sub">Fire TV, USB</string>
+    <string name="storage">Almacenamiento</string>
+    <string name="storage_internal">Almacenamiento del Fire TV</string>
+    <string name="storage_usb">Memoria USB</string>
+    <string name="folder_up">Carpeta superior</string>
+    <string name="folder_empty">No hay imágenes en esta carpeta.</string>
+    <string name="folder_limit">Solo se muestran las primeras %1$d imágenes.</string>
+    <string name="image_bad">Esta imagen no se puede usar.</string>
+    <string name="storage_denied">Calme necesita acceso a los archivos para mostrar tus imágenes.</string>
+    <string name="no_images">Aún no hay imágenes guardadas.</string>
 </resources>

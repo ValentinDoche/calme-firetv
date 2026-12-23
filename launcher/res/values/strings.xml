@@ -70,7 +70,6 @@
     <string name="change_icon">Change icon</string>
     <string name="icon_of">Icon for %1$s</string>
     <string name="icon_original">Original icon</string>
-    <string name="no_images">No pictures available. Copy pictures from a computer to the icons folder of Calme on the Fire TV.</string>
     <string name="hide_home">Hide from home screen</string>
     <string name="show_home">Show on home screen</string>
     <string name="app_hidden">%1$s is hidden. To bring it back: Settings, Manage apps.</string>
@@ -101,4 +100,15 @@
     <string name="wall_moon">Moon</string>
     <string name="wall_stars">Stars</string>
     <string name="wall_galaxy">Galaxy</string>
+    <string name="browse">Browse files</string>
+    <string name="browse_sub">Fire TV, USB</string>
+    <string name="storage">Storage</string>
+    <string name="storage_internal">Fire TV storage</string>
+    <string name="storage_usb">USB drive</string>
+    <string name="folder_up">Parent folder</string>
+    <string name="folder_empty">No pictures in this folder.</string>
+    <string name="folder_limit">Only the first %1$d pictures are shown.</string>
+    <string name="image_bad">This picture cannot be used.</string>
+    <string name="storage_denied">Calme needs access to files to show your pictures.</string>
+    <string name="no_images">No saved picture yet.</string>
 </resources>

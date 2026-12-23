@@ -161,6 +161,20 @@ final class AppMenu {
                 host.changed();
             }
         }));
+        col.addView(ui.row(a.getString(R.string.browse), a.getString(R.string.browse_sub),
+                ui.glyph(Ui.G_FOLDER, Ui.TEXT), Ui.TEXT, new Runnable() {
+                    @Override
+                    public void run() {
+                        box[0].dismiss();
+                        FileBrowser.open(a, ui, new FileBrowser.Picked() {
+                            @Override
+                            public void done(String name) {
+                                Apps.prefs(a).edit().putString("icon:" + app.key, name).apply();
+                                host.changed();
+                            }
+                        });
+                    }
+                }));
         if (files.isEmpty()) {
             col.addView(ui.note(a.getString(R.string.no_images)));
         }
