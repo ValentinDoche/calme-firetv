@@ -112,4 +112,10 @@
     <string name="storage_denied">Calme needs access to files to show your pictures.</string>
     <string name="no_images">No saved picture yet.</string>
     <string name="tailscale_boot">Connect at startup</string>
+    <string name="tuner">Tuner</string>
+    <string name="tv_tcl">TCL TV</string>
+    <string name="tv_search">Find the TV</string>
+    <string name="tv_none">None</string>
+    <string name="tv_found">TV found. The Tuner tile is on the home screen.</string>
+    <string name="tv_missing">TV not found. Check that it is on and on the same network.</string>
 </resources>

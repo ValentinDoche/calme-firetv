@@ -112,4 +112,10 @@
     <string name="storage_denied">Calme braucht Zugriff auf Dateien, um deine Bilder anzuzeigen.</string>
     <string name="no_images">Noch keine Bilder gespeichert.</string>
     <string name="tailscale_boot">Beim Start verbinden</string>
+    <string name="tuner">Tuner</string>
+    <string name="tv_tcl">TCL-Fernseher</string>
+    <string name="tv_search">Fernseher suchen</string>
+    <string name="tv_none">Keiner</string>
+    <string name="tv_found">Fernseher gefunden. Die Kachel Tuner ist auf dem Startbildschirm.</string>
+    <string name="tv_missing">Fernseher nicht gefunden. Prüfe, ob er eingeschaltet und im selben Netzwerk ist.</string>
 </resources>

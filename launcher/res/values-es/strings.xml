@@ -112,4 +112,10 @@
     <string name="storage_denied">Calme necesita acceso a los archivos para mostrar tus imágenes.</string>
     <string name="no_images">Aún no hay imágenes guardadas.</string>
     <string name="tailscale_boot">Conectar al iniciar</string>
+    <string name="tuner">Sintonizador</string>
+    <string name="tv_tcl">TV TCL</string>
+    <string name="tv_search">Buscar el televisor</string>
+    <string name="tv_none">Ninguno</string>
+    <string name="tv_found">Televisor encontrado. El icono Sintonizador está en la pantalla de inicio.</string>
+    <string name="tv_missing">Televisor no encontrado. Comprueba que esté encendido y en la misma red.</string>
 </resources>

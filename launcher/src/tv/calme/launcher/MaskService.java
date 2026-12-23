@@ -70,6 +70,10 @@ public class MaskService extends Service implements Runnable {
         s.h.postDelayed(s.hide, 300);
     }
 
+    static boolean shown() {
+        return instance != null && instance.mask != null;
+    }
+
     static MainActivity home() {
         MainActivity m = MainActivity.selfRef == null ? null : MainActivity.selfRef.get();
         return m == null || m.isDestroyed() ? null : m;
@@ -198,6 +202,7 @@ public class MaskService extends Service implements Runnable {
                     if (now - last < 1500) continue;
                     last = now;
                     h.postAtFrontOfQueue(show);
+                    Tuner.home(getApplicationContext());
                 }
             } catch (Throwable ignored) {
             } finally {

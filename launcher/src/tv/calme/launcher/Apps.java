@@ -104,6 +104,19 @@ final class Apps {
         applyOverrides(ctx, prefs, fire, size);
         list.add(fire);
 
+        // Seulement quand une tele TCL a ete trouvee dans les reglages.
+        if (Tuner.ip(ctx).length() > 0) {
+            App tuner = new App();
+            tuner.key = Tuner.KEY;
+            tuner.original = ctx.getString(R.string.tuner);
+            tuner.label = tuner.original;
+            tuner.special = true;
+            tuner.shown = !hidden.contains(Tuner.KEY);
+            tuner.tile = makeGlyphTile(size, 2);
+            applyOverrides(ctx, prefs, tuner, size);
+            list.add(tuner);
+        }
+
         App calme = new App();
         calme.key = CALME;
         calme.original = ctx.getString(R.string.settings);
@@ -345,7 +358,7 @@ final class Apps {
         return out;
     }
 
-    /** Tuiles internes : 0 = parametres du systeme (curseurs), 1 = reglages du launcher (soleil). */
+    /** Tuiles internes : 0 = parametres du systeme (curseurs), 1 = reglages du launcher (soleil), 2 = tuner (tele). */
     static Bitmap makeGlyphTile(int size, int kind) {
         Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(out);
@@ -368,6 +381,12 @@ final class Apps {
                 p.setStyle(Paint.Style.STROKE);
                 c.drawCircle(s * knobs[i], s * ys[i], s * 0.055f, p);
             }
+        } else if (kind == 2) {
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            c.drawRoundRect(new RectF(s * 0.26f, s * 0.40f, s * 0.74f, s * 0.72f), s * 0.05f, s * 0.05f, p);
+            c.drawLine(s * 0.50f, s * 0.40f, s * 0.38f, s * 0.27f, p);
+            c.drawLine(s * 0.50f, s * 0.40f, s * 0.62f, s * 0.27f, p);
         } else {
             p.setStyle(Paint.Style.STROKE);
             c.drawCircle(s / 2, s / 2, s * 0.13f, p);

@@ -412,6 +412,31 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
             content.addView(toggle(getString(R.string.tailscale_boot), Tailscale.PREF, false, getString(R.string.yes), getString(R.string.no)));
         }
 
+        content.addView(ui.header(getString(R.string.tv_tcl)));
+        final Ui.Row[] tv = new Ui.Row[1];
+        String tvIp = Tuner.ip(this);
+        tv[0] = ui.row(getString(R.string.tv_search), tvIp.length() > 0 ? tvIp : getString(R.string.tv_none), null, Ui.TEXT, new Runnable() {
+            @Override
+            public void run() {
+                tv[0].setValue(getString(R.string.searching));
+                Tuner.WORK.execute(new Runnable() {
+                    @Override
+                    public void run() {
+                        final boolean ok = Tuner.find(getApplicationContext()) != null;
+                        h.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                String ip = Tuner.ip(SettingsActivity.this);
+                                tv[0].setValue(ip.length() > 0 ? ip : getString(R.string.tv_none));
+                                toast(getString(ok ? R.string.tv_found : R.string.tv_missing));
+                            }
+                        });
+                    }
+                });
+            }
+        });
+        content.addView(tv[0]);
+
         content.addView(ui.header(getString(R.string.system)));
         final int lang = Lang.CODES.indexOf(prefs.getString("lang", ""));
         Ui.Row langRow = ui.row(getString(R.string.language),

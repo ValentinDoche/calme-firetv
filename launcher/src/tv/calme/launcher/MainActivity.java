@@ -207,6 +207,7 @@ public class MainActivity extends Activity
         resumed = true;
         MaskService.homeShown();
         Tailscale.resume(this);
+        Tuner.home(this);
         loadWallpaper();
         h.removeCallbacks(weatherTick);
         weatherTick.run();
@@ -283,7 +284,7 @@ public class MainActivity extends Activity
             loadWallpaper();
         } else if (key.equals("order") && savingOrder) {
             // Changement fait ici meme : rien a recharger.
-        } else if (key.equals("order") || key.equals("hidden") || key.equals("extra") || key.equals("tileSize")
+        } else if (key.equals(Tuner.IP) || key.equals("order") || key.equals("hidden") || key.equals("extra") || key.equals("tileSize")
                 || key.equals("showLabels") || key.startsWith("name:") || key.startsWith("icon:")) {
             h.removeCallbacks(reloadApps);
             h.postDelayed(reloadApps, 60);
@@ -608,6 +609,10 @@ public class MainActivity extends Activity
 
     void open(final Apps.App e) {
         used = true;
+        if (Tuner.KEY.equals(e.key)) {
+            Tuner.open(this);
+            return;
+        }
         final Intent intent = FreeTv.intent(this, e.intent);
         Tailscale.open(this, intent, new Runnable() {
             @Override

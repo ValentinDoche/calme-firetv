@@ -112,4 +112,10 @@
     <string name="storage_denied">Calme a besoin de l\'accès aux fichiers pour afficher tes images.</string>
     <string name="no_images">Aucune image enregistrée pour l\'instant.</string>
     <string name="tailscale_boot">Connecter au démarrage</string>
+    <string name="tuner">Tuner</string>
+    <string name="tv_tcl">Télé TCL</string>
+    <string name="tv_search">Rechercher la télé</string>
+    <string name="tv_none">Aucune</string>
+    <string name="tv_found">Télé trouvée. La tuile Tuner est sur l\'accueil.</string>
+    <string name="tv_missing">Télé introuvable. Vérifie qu\'elle est allumée et sur le même réseau.</string>
 </resources>
