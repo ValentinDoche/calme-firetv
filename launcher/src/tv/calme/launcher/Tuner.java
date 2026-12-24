@@ -48,6 +48,8 @@ final class Tuner {
     static final int KEY_PORT = 4123, APP_PORT = 6553, SHOT_PORT = 9999;
     static final String[] TO_STICK = {"BACK", "BACK", "RIGHT", "RIGHT", "UP", "RIGHT", "DOWN", "DOWN", "OK"};
     static final long MENU_MS = 1500, KEY_MS = 400;
+    static final String CHANNEL = "1";
+    static final long CHANNEL_MS = 3000;
     static final int GW = 32, GH = 18;
 
     static final Handler H = new Handler(Looper.getMainLooper());
@@ -86,6 +88,9 @@ final class Tuner {
                 log(ok ? "tuner demande" : "introuvable");
                 if (ok) {
                     Apps.prefs(app).edit().putBoolean(ON, true).apply();
+                    // En venant du HDMI, l'ecran reste noir tant qu'aucune chaine n'est choisie.
+                    SystemClock.sleep(CHANNEL_MS);
+                    log("chaine " + CHANNEL + (key(ip(app), CHANNEL) ? " demandee" : " ratee"));
                     return;
                 }
                 H.post(new Runnable() {
