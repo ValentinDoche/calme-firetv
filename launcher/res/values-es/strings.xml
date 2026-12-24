@@ -118,4 +118,7 @@
     <string name="tv_none">Ninguno</string>
     <string name="tv_found">Televisor encontrado. El icono Sintonizador está en la pantalla de inicio.</string>
     <string name="tv_missing">Televisor no encontrado. Comprueba que esté encendido y en la misma red.</string>
+    <string name="big">Pantalla grande</string>
+    <string name="big_on">Activado</string>
+    <string name="big_off">Desactivado</string>
 </resources>

@@ -118,4 +118,7 @@
     <string name="tv_none">Nessuno</string>
     <string name="tv_found">Televisore trovato. Il riquadro Tuner è nella schermata iniziale.</string>
     <string name="tv_missing">Televisore non trovato. Controlla che sia acceso e sulla stessa rete.</string>
+    <string name="big">Visualizzazione grande</string>
+    <string name="big_on">Attiva</string>
+    <string name="big_off">Disattivata</string>
 </resources>

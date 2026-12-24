@@ -118,4 +118,7 @@
     <string name="tv_none">Keiner</string>
     <string name="tv_found">Fernseher gefunden. Die Kachel Tuner ist auf dem Startbildschirm.</string>
     <string name="tv_missing">Fernseher nicht gefunden. Prüfe, ob er eingeschaltet und im selben Netzwerk ist.</string>
+    <string name="big">Große Anzeige</string>
+    <string name="big_on">Ein</string>
+    <string name="big_off">Aus</string>
 </resources>

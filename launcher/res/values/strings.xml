@@ -118,4 +118,7 @@
     <string name="tv_none">None</string>
     <string name="tv_found">TV found. The Tuner tile is on the home screen.</string>
     <string name="tv_missing">TV not found. Check that it is on and on the same network.</string>
+    <string name="big">Large display</string>
+    <string name="big_on">On</string>
+    <string name="big_off">Off</string>
 </resources>

@@ -372,8 +372,20 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
                 new String[]{getString(R.string.size_small), getString(R.string.size_normal), getString(R.string.size_large), getString(R.string.size_xl)}, new int[]{130, 176, 230, 290}));
         content.addView(toggle(getString(R.string.time_format), "clock24", true, "24 h", "12 h"));
         content.addView(toggle(getString(R.string.date), "showDate", true, getString(R.string.shown_f), getString(R.string.hidden_f)));
-        content.addView(cycleInt(getString(R.string.icon_size), "tileSize", 132,
-                new String[]{getString(R.string.icons_small), getString(R.string.icons_normal), getString(R.string.icons_large)}, new int[]{108, 132, 160}));
+        final Ui.Row iconSize = cycleInt(getString(R.string.icon_size), "tileSize", 132,
+                new String[]{getString(R.string.icons_small), getString(R.string.icons_normal), getString(R.string.icons_large)}, new int[]{108, 132, 160});
+        boolean big = prefs.getBoolean("big", true);
+        Ui.Row bigRow = cycle(getString(R.string.big), new String[]{getString(R.string.big_on), getString(R.string.big_off)}, big ? 0 : 1, new Choice() {
+            @Override
+            public void pick(int index) {
+                prefs.edit().putBoolean("big", index == 0).apply();
+                // En grand, la taille des icones est calculee pour remplir la largeur.
+                iconSize.setVisibility(index == 0 ? View.GONE : View.VISIBLE);
+            }
+        });
+        content.addView(bigRow);
+        iconSize.setVisibility(big ? View.GONE : View.VISIBLE);
+        content.addView(iconSize);
         content.addView(toggle(getString(R.string.app_names), "showLabels", true, getString(R.string.shown_p), getString(R.string.hidden_p)));
 
         content.addView(ui.header(getString(R.string.weather)));

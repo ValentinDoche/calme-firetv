@@ -84,8 +84,8 @@ public class MainActivity extends Activity
         for (int i = 0; i < row.getChildCount(); i++) {
             View frame = ((LinearLayout) row.getChildAt(i)).getChildAt(0);
             frame.animate().cancel();
-            frame.setScaleX(i == 0 ? 1.13f : 1f);
-            frame.setScaleY(i == 0 ? 1.13f : 1f);
+            frame.setScaleX(i == 0 ? focusScale() : 1f);
+            frame.setScaleY(i == 0 ? focusScale() : 1f);
         }
     }
 
@@ -277,6 +277,10 @@ public class MainActivity extends Activity
         } else if (key.equals("clockTop") || key.equals("clockSize") || key.equals("clock24")
                 || key.equals("showDate") || key.equals("scrim")) {
             applyLook();
+        } else if (key.equals("big")) {
+            applyLook();
+            h.removeCallbacks(reloadApps);
+            h.postDelayed(reloadApps, 60);
         } else if (key.equals("lang") || key.equals("font")) {
             recreate();
         } else if (key.equals("maskOn")) {
@@ -315,7 +319,6 @@ public class MainActivity extends Activity
         root.addView(centerBox, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
 
         clockView = new TextClock(this);
-        clockView.setTypeface(Fonts.clock);
         clockView.setFontFeatureSettings("lnum");
         clockView.setTextColor(Color.WHITE);
         clockView.setIncludeFontPadding(false);
@@ -327,8 +330,6 @@ public class MainActivity extends Activity
         String datePattern = Lang.datePattern(shownLocale);
         dateView.setFormat24Hour(datePattern);
         dateView.setFormat12Hour(datePattern);
-        dateView.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(34));
-        dateView.setTypeface(Ui.light());
         dateView.setFontFeatureSettings("lnum");
         dateView.setTextColor(0xF0FFFFFF);
         dateView.setLetterSpacing(0.05f);
@@ -338,8 +339,6 @@ public class MainActivity extends Activity
         centerBox.addView(dateView, dlp);
 
         weatherView = new TextView(this);
-        weatherView.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(28));
-        weatherView.setTypeface(Ui.light());
         weatherView.setFontFeatureSettings("lnum");
         weatherView.setTextColor(0xD9FFFFFF);
         weatherView.setLetterSpacing(0.04f);
@@ -386,10 +385,20 @@ public class MainActivity extends Activity
 
     /** Applique les reglages d'apparence (horloge, date, voile). */
     void applyLook() {
+        boolean big = big();
+        int top = prefs.getInt("clockTop", 150);
+        float clock = prefs.getInt("clockSize", 176);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) centerBox.getLayoutParams();
-        lp.topMargin = px(prefs.getInt("clockTop", 150));
+        // En grand, les icones prennent le bas de l'ecran : l'horloge remonte et reste au-dessus.
+        lp.topMargin = px(big ? top * 0.4f : top);
         centerBox.setLayoutParams(lp);
-        clockView.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(prefs.getInt("clockSize", 176)));
+        clockView.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(big ? Math.min(clock * 1.15f, 240) : clock));
+        dateView.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(big ? 52 : 34));
+        weatherView.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(big ? 46 : 28));
+        weatherView.setTextColor(big ? Color.WHITE : 0xD9FFFFFF);
+        setFont(clockView, Fonts.clock, big);
+        setFont(dateView, Ui.light(), big);
+        setFont(weatherView, Ui.light(), big);
         String format = prefs.getBoolean("clock24", true) ? "HH:mm" : "h:mm";
         clockView.setFormat24Hour(format);
         clockView.setFormat12Hour(format);
@@ -454,16 +463,46 @@ public class MainActivity extends Activity
 
     // ------------------------------------------------------------------ applis
 
+    /** Grand affichage : icones sur presque toute la largeur, textes gros et gras. */
+    boolean big() {
+        return prefs.getBoolean("big", true);
+    }
+
+    /** Agrandissement de la tuile selectionnee : discret en grand, pour ne pas mordre sur les voisines. */
+    float focusScale() {
+        return big() ? 1.06f : 1.13f;
+    }
+
+    static void setFont(TextView t, android.graphics.Typeface thin, boolean bold) {
+        if (bold) t.setTypeface(Fonts.regular, android.graphics.Typeface.BOLD);
+        else t.setTypeface(thin, android.graphics.Typeface.NORMAL);
+    }
+
+    /** Espace entre deux tuiles. */
+    int gap() {
+        return px(big() ? 36 : 24);
+    }
+
+    /** Nombre de tuiles de l'accueil, dont depend leur taille en grand. */
+    volatile int tiles = 5;
+
     int tileSize() {
-        return px(prefs.getInt("tileSize", 132));
+        if (!big()) return px(prefs.getInt("tileSize", 132));
+        // Au-dela de 7 tuiles, la rangee defile plutot que de rapetisser encore.
+        int n = Math.max(4, Math.min(7, tiles));
+        int room = getResources().getDisplayMetrics().widthPixels - 2 * px(46);
+        return Math.min(px(340), room / n - gap());
     }
 
     void loadApps() {
-        final int size = tileSize();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                final List<Apps.App> list = Apps.home(MainActivity.this, size);
+                int size = tileSize();
+                List<Apps.App> found = Apps.home(MainActivity.this, size);
+                tiles = found.size();
+                if (tileSize() != size) found = Apps.home(MainActivity.this, tileSize());
+                final List<Apps.App> list = found;
                 h.post(new Runnable() {
                     @Override
                     public void run() {
@@ -504,12 +543,12 @@ public class MainActivity extends Activity
         tile.setClipChildren(false);
         tile.setClipToPadding(false);
         tile.setTag(e);
-        tile.setLayoutParams(new LinearLayout.LayoutParams(size + px(24), -2));
+        tile.setLayoutParams(new LinearLayout.LayoutParams(size + gap(), -2));
 
         final FrameLayout frame = new FrameLayout(this);
         frame.setClipChildren(false);
         // Le contour deborde de 5 unites et recouvre le bord de l'icone de 2 unites : aucun vide entre eux.
-        int stroke = px(7), pad = stroke - Math.max(2, px(2));
+        int stroke = px(big() ? 18 : 7), pad = stroke - Math.max(2, px(2));
         if (moving) frame.setTranslationY(-px(22));
         boolean shaped = Apps.isShaped(e.tile);
 
@@ -541,26 +580,27 @@ public class MainActivity extends Activity
 
         final TextView label = new TextView(this);
         label.setText(e.label);
-        label.setTypeface(Fonts.regular);
-        label.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(21));
+        setFont(label, Fonts.regular, big());
+        label.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(big() ? 36 : 21));
         label.setTextColor(Color.WHITE);
-        label.setAlpha(0.72f);
+        final float dim = big() ? 0.9f : 0.72f;
+        label.setAlpha(dim);
         label.setSingleLine(true);
         label.setEllipsize(TextUtils.TruncateAt.END);
         label.setGravity(Gravity.CENTER);
         label.setShadowLayer(px(6), 0, px(1), 0xA0000000);
         label.setVisibility(prefs.getBoolean("showLabels", true) ? View.VISIBLE : View.GONE);
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(size + px(18), -2);
-        llp.topMargin = px(10);
+        llp.topMargin = px(big() ? 18 : 10);
         tile.addView(label, llp);
 
         tile.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override
             public void onFocusChange(View v, boolean hasFocus) {
-                float s = hasFocus ? 1.13f : 1f;
+                float s = hasFocus ? focusScale() : 1f;
                 frame.animate().scaleX(s).scaleY(s).setDuration(130).start();
                 border.setVisibility(hasFocus ? View.VISIBLE : View.INVISIBLE);
-                label.setAlpha(hasFocus ? 1f : 0.72f);
+                label.setAlpha(hasFocus ? 1f : dim);
                 if (hasFocus) focusedKey = e.key;
             }
         });
