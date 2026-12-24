@@ -207,7 +207,8 @@ public class MainActivity extends Activity
         resumed = true;
         MaskService.homeShown();
         Tailscale.resume(this);
-        Tuner.home(this);
+        // Le masque voit les vrais appuis sur Home. Sans lui, le retour de Calme devant en tient lieu.
+        if (!MaskService.active(this)) Tuner.home(this);
         loadWallpaper();
         h.removeCallbacks(weatherTick);
         weatherTick.run();

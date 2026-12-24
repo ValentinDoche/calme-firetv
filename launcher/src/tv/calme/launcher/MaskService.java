@@ -32,8 +32,10 @@ public class MaskService extends Service implements Runnable {
 
     // Le filtre -e de logcat porte sur le message. La ligne du systeme arrive en premier.
     static final String FILTER = "sendHomePressedIntent|HOME_PRESSED|START u0 .*cmp=net\\.oqee\\.";
-    /** Au lancement, logcat redonne une ancienne ligne : elle ne compte pas pour Free TV. */
+    /** Au lancement, logcat redonne une ancienne ligne : elle ne compte ni pour Free TV ni pour la tele. */
     static final long REPLAY_MS = 1000;
+    /** Pendant le demarrage, le systeme ouvre son accueil comme si on avait appuye sur Home. */
+    static final long BOOT_MS = 60000;
     static final long MAX_SHOWN_MS = 2500;
 
     static MaskService instance;
@@ -52,10 +54,14 @@ public class MaskService extends Service implements Runnable {
                 && Settings.canDrawOverlays(c);
     }
 
+    static boolean active(Context c) {
+        return Apps.prefs(c).getBoolean("maskOn", true) && allowed(c);
+    }
+
     /** Demarre ou arrete le service selon le reglage et les autorisations. */
     static void sync(Context c) {
         Intent i = new Intent(c, MaskService.class);
-        if (Apps.prefs(c).getBoolean("maskOn", true) && allowed(c)) c.startService(i);
+        if (active(c)) c.startService(i);
         else c.stopService(i);
     }
 
@@ -202,7 +208,7 @@ public class MaskService extends Service implements Runnable {
                     if (now - last < 1500) continue;
                     last = now;
                     h.postAtFrontOfQueue(show);
-                    Tuner.home(getApplicationContext());
+                    if (now - begin > REPLAY_MS && now > BOOT_MS) Tuner.home(getApplicationContext());
                 }
             } catch (Throwable ignored) {
             } finally {

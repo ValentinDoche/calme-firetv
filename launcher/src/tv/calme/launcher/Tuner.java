@@ -50,6 +50,8 @@ final class Tuner {
     static final long MENU_MS = 1500, KEY_MS = 400;
     static final String CHANNEL = "1";
     static final long CHANNEL_MS = 3000;
+    /** Au reveil, le Wi-Fi met quelques secondes a revenir. */
+    static final long WAIT_MS = 45000;
     static final int GW = 32, GH = 18;
 
     static final Handler H = new Handler(Looper.getMainLooper());
@@ -65,11 +67,14 @@ final class Tuner {
         Log.i("Calme", "tele : " + s);
     }
 
-    /** La Stick vient de demarrer : on ne sait plus ce que la tele affiche. */
+    /**
+     * La Stick vient de demarrer. La tele est peut-etre restee sur le tuner : on le garde en memoire
+     * pour le prochain Home, sauf sans le masque, ou l'ouverture de Calme passerait pour un appui.
+     */
     static void boot(Context app) {
         if (booted) return;
         booted = true;
-        Apps.prefs(app).edit().remove(ON).apply();
+        if (!MaskService.active(app)) Apps.prefs(app).edit().remove(ON).apply();
     }
 
     // ------------------------------------------------------------------ vers le tuner
@@ -126,9 +131,31 @@ final class Tuner {
 
     static void goBack(Context app) {
         long start = SystemClock.elapsedRealtime();
+        boolean ready = answers(ip(app));
+        boolean waited = !ready, searched = false;
+        while (!ready && SystemClock.elapsedRealtime() - start < WAIT_MS) {
+            SystemClock.sleep(1000);
+            ready = answers(ip(app));
+            // La box a pu donner une autre adresse a la tele.
+            if (!ready && !searched && SystemClock.elapsedRealtime() - start > 12000) {
+                searched = true;
+                ready = find(app) != null;
+            }
+        }
+        if (!ready) {
+            log("ne repond pas, nouvel essai au prochain Home");
+            return;
+        }
+        if (waited) log("repond apres " + (SystemClock.elapsedRealtime() - start) + " ms");
         String ip = ip(app);
+        Boolean shows = showsStick(ip);
+        if (waited && shows == null) {
+            // Calme n'est plus devant depuis l'appui : ne pas deranger ce qui est a l'ecran.
+            log("trop tard, nouvel essai au prochain Home");
+            return;
+        }
         // Quelqu'un a pu revenir sur la Stick avec la telecommande de la tele : rien a faire alors.
-        if (Boolean.TRUE.equals(showsStick(ip))) {
+        if (Boolean.TRUE.equals(shows)) {
             log("deja sur la Stick");
             Apps.prefs(app).edit().remove(ON).apply();
             return;
@@ -148,6 +175,14 @@ final class Tuner {
             }
             // Null : une appli a pu etre ouverte entre-temps, l'image ne se compare plus a l'accueil.
             if (!Boolean.FALSE.equals(back)) return;
+        }
+    }
+
+    static boolean answers(String ip) {
+        try {
+            return ip.length() > 0 && ask(ip, "150>>", 1500, 2500).contains("YES");
+        } catch (IOException e) {
+            return false;
         }
     }
 
