@@ -43,6 +43,7 @@ public class BootReceiver extends BroadcastReceiver {
 
     static void start(final Context app) {
         MaskService.sync(app);
+        Zoom.reset(app);
         Tailscale.boot(app);
         Tuner.boot(app);
         if (opening || !Apps.prefs(app).getBoolean("maskOn", true)) return;

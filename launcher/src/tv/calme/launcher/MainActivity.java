@@ -206,6 +206,7 @@ public class MainActivity extends Activity
         super.onResume();
         resumed = true;
         MaskService.homeShown();
+        Zoom.reset(this);
         Tailscale.resume(this);
         // Le masque voit les vrais appuis sur Home. Sans lui, le retour de Calme devant en tient lieu.
         if (!MaskService.active(this)) Tuner.home(this);
@@ -659,8 +660,10 @@ public class MainActivity extends Activity
             @Override
             public void run() {
                 try {
+                    Zoom.open(MainActivity.this, intent);
                     startActivity(intent);
                 } catch (Throwable t) {
+                    Zoom.reset(MainActivity.this);
                     Toast.makeText(MainActivity.this, getString(R.string.cannot_open, e.label), Toast.LENGTH_LONG).show();
                 }
             }

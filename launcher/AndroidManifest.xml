@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <!-- Donnee par ADB : sert a reperer l'appui sur Home pour masquer l'accueil Amazon. -->
     <uses-permission android:name="android.permission.READ_LOGS" />
+    <!-- Donnee par ADB : sert a agrandir l'ecran pendant Free TV. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -22,7 +24,7 @@
 
         <activity
             android:name=".MainActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|density|locale"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
@@ -38,7 +40,7 @@
 
         <activity
             android:name=".SettingsActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|density|locale"
             android:excludeFromRecents="true"
             android:screenOrientation="landscape"
             android:theme="@style/CalmePanel" />

@@ -424,6 +424,12 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
             content.addView(toggle(getString(R.string.tailscale_boot), Tailscale.PREF, false, getString(R.string.yes), getString(R.string.no)));
         }
 
+        // Sans l'autorisation donnee par ADB, le reglage n'aurait aucun effet.
+        if (Zoom.allowed(this)) {
+            content.addView(cycleInt(getString(R.string.freetv_zoom), Zoom.PREF, Zoom.DEFAULT,
+                    new String[]{"100 %", "125 %", "150 %"}, new int[]{100, 125, 150}));
+        }
+
         content.addView(ui.header(getString(R.string.tv_tcl)));
         final Ui.Row[] tv = new Ui.Row[1];
         String tvIp = Tuner.ip(this);
