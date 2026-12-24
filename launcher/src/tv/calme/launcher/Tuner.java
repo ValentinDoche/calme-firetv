@@ -202,6 +202,15 @@ final class Tuner {
 
     /** Cherche une tele TCL sur le reseau local et retient son adresse. */
     static String find(Context app) {
+        // Delais courts, puis longs : une Stick qui demarre ou un Wi-Fi charge repondent lentement.
+        String found = scan(700, 1500);
+        if (found == null) found = scan(3000, 4000);
+        log("recherche : " + (found == null ? "aucune" : "trouvee"));
+        if (found != null) Apps.prefs(app).edit().putString(IP, found).apply();
+        return found;
+    }
+
+    static String scan(final int connectMs, final int readMs) {
         List<Callable<String>> tries = new ArrayList<Callable<String>>();
         try {
             for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
@@ -216,7 +225,7 @@ final class Tuner {
                             @Override
                             public String call() {
                                 try {
-                                    return ask(ip, "150>>", 700, 1500).contains("YES") ? ip : null;
+                                    return ask(ip, "150>>", connectMs, readMs).contains("YES") ? ip : null;
                                 } catch (IOException e) {
                                     return null;
                                 }
@@ -230,15 +239,18 @@ final class Tuner {
         String found = null;
         ExecutorService pool = Executors.newFixedThreadPool(32);
         try {
-            for (Future<String> f : pool.invokeAll(tries, 15, TimeUnit.SECONDS)) {
-                if (found == null && !f.isCancelled()) found = f.get();
+            for (Future<String> f : pool.invokeAll(tries, 35, TimeUnit.SECONDS)) {
+                if (found != null || f.isCancelled()) continue;
+                try {
+                    found = f.get();
+                } catch (Exception ignored) {
+                    // Un appareil qui repond n'importe quoi ne doit pas arreter la recherche.
+                }
             }
         } catch (Exception ignored) {
         } finally {
             pool.shutdownNow();
         }
-        log("recherche : " + (found == null ? "aucune" : "trouvee"));
-        if (found != null) Apps.prefs(app).edit().putString(IP, found).apply();
         return found;
     }
 
