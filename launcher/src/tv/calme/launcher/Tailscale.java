@@ -64,10 +64,7 @@ final class Tailscale {
     static void open(Context c, Intent intent, final Runnable launch) {
         String pkg = intent.getComponent() != null ? intent.getComponent().getPackageName() : intent.getPackage();
         // Une ouverture en attente est remplacee par la nouvelle.
-        if (cutting != null) {
-            H.removeCallbacks(cutting);
-            cutting = null;
-        }
+        dropCut();
         boolean active = connecting != null || vpnUp();
         if (CHANNELS.equals(pkg)) {
             // La page s'affiche sans attendre : le VPN est coupe pendant le choix de la chaine.
@@ -75,11 +72,32 @@ final class Tailscale {
             if (active) cut(c.getApplicationContext(), pkg, null);
             return;
         }
-        if (pkg == null || !pkg.startsWith(NO_VPN) || !active) {
+        if (pkg == null || !pkg.startsWith(NO_VPN)) {
+            launch.run();
+            // Films ouvert juste apres TV : l'accueil n'a pas toujours eu le temps de rendre le VPN.
+            resume(c);
+            return;
+        }
+        if (!active) {
             launch.run();
             return;
         }
         cut(c.getApplicationContext(), pkg, launch);
+    }
+
+    /** Abandonne la coupure en cours, et l'appli qui l'attendait. */
+    private static void dropCut() {
+        if (cutting == null) return;
+        H.removeCallbacks(cutting);
+        cutting = null;
+        // L'ordre de coupure est parti : il peut encore s'executer.
+        if (vpnUp()) lateCut = true;
+    }
+
+    /** La tuile TNT remplace une appli en attente, et n'a pas besoin de la coupure. */
+    static void cancel(Context c) {
+        dropCut();
+        resume(c);
     }
 
     /** Une appli sans VPN a ete ouverte autrement que par sa tuile (Alexa, applis recentes...). */

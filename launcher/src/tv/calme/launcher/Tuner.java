@@ -59,6 +59,8 @@ final class Tuner {
     /** Le retour sur la Stick attend une tele qui ne repond pas. */
     static volatile boolean waiting;
     static boolean booted;
+    /** Numero de la derniere demande de TNT, change quand on quitte l'ecran de chargement. */
+    static volatile int request;
 
     static String ip(Context c) {
         return Apps.prefs(c).getString(IP, "");
@@ -87,12 +89,18 @@ final class Tuner {
             (waiting ? missing : done).run();
             return;
         }
+        final int mine = ++request;
         WORK.execute(new Runnable() {
             @Override
             public void run() {
-                boolean ok = key(ip(app), "TV");
+                boolean ok = mine == request && key(ip(app), "TV");
                 if (!ok) {
-                    String found = find(app);
+                    String found = mine == request ? find(app) : null;
+                    // La recherche est longue : la tele ne doit pas changer apres un changement d'avis.
+                    if (mine != request) {
+                        log("demande annulee");
+                        return;
+                    }
                     ok = found != null && key(found, "TV");
                 }
                 log(ok ? "tuner demande" : "introuvable");
@@ -109,6 +117,11 @@ final class Tuner {
                 H.post(missing);
             }
         });
+    }
+
+    /** Chargement quitte : la demande est abandonnee si la tele n'a pas encore change de source. */
+    static void cancel() {
+        request++;
     }
 
     // ------------------------------------------------------------------ retour sur la Stick

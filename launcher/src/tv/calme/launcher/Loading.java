@@ -129,6 +129,7 @@ final class Loading {
     void hide() {
         help = pressed = false;
         if (box == null) return;
+        Tuner.cancel();
         View old = box;
         box = null;
         grow.cancel();

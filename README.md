@@ -17,7 +17,7 @@ The look is inspired by Hearth, a home screen for LG webOS TVs. The interface is
 ## Features
 
 - **Home screen**: wallpaper, clock, date, weather and one centered row of apps.
-- **App menu** (long press on OK, or the Menu button): move, rename, change icon, hide, app info, uninstall.
+- **App menu** (Menu button): move, rename, change icon, hide, app info, uninstall.
 - **App manager**: every launchable app, shown or hidden with one press.
 - **Live settings**: the home screen updates behind the panel as you change it.
 - **Amazon home mask**: when you press Home, your wallpaper covers the Amazon home screen, then the content fades in.

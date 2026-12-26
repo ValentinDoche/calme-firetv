@@ -614,13 +614,7 @@ public class MainActivity extends Activity
                 if (movingKey == null) open(e);
             }
         });
-        tile.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View v) {
-                if (movingKey == null) AppMenu.show(MainActivity.this, ui, e, true, MainActivity.this);
-                return true;
-            }
-        });
+        // Pas d'appui long : un OK garde trop longtemps ouvre l'appli. Le menu est sur la touche Menu.
         tile.setOnKeyListener(new View.OnKeyListener() {
             @Override
             public boolean onKey(View v, int keyCode, KeyEvent event) {
@@ -706,6 +700,7 @@ public class MainActivity extends Activity
     void openTuner(Apps.App e) {
         View tile = row.findViewWithTag(e);
         if (loading.shown() || tile == null) return;
+        Tailscale.cancel(this);
         loading.show(((LinearLayout) tile).getChildAt(0), e.label, new Runnable() {
             @Override
             public void run() {
