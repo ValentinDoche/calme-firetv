@@ -122,7 +122,8 @@ final class Apps {
         calme.original = ctx.getString(R.string.settings);
         calme.label = calme.original;
         calme.special = true;
-        calme.shown = true;
+        // Masquee, elle s'ouvre encore : touche Menu maintenue 3 secondes sur l'accueil.
+        calme.shown = !hidden.contains(CALME);
         calme.tile = makeGlyphTile(size, 1);
         calme.intent = new Intent(ctx, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         applyOverrides(ctx, prefs, calme, size);
@@ -159,7 +160,6 @@ final class Apps {
     }
 
     static void setShown(Context ctx, App a, boolean shown) {
-        if (CALME.equals(a.key)) return;
         SharedPreferences prefs = prefs(ctx);
         String pref = (a.leanback || a.special) ? "hidden" : "extra";
         Set<String> set = new HashSet<String>(prefs.getStringSet(pref, new HashSet<String>()));

@@ -61,7 +61,7 @@
     <string name="apps_count">%1$d auf dem Startbildschirm, %2$d insgesamt.</string>
     <string name="on_home">Auf dem Startbildschirm</string>
     <string name="hidden_apps">Ausgeblendet</string>
-    <string name="always_visible">Diese Kachel bleibt immer sichtbar.</string>
+    <string name="settings_hidden">Einstellungen ausgeblendet. Zum Öffnen: Taste ☰ auf der Startseite 3 Sekunden gedrückt halten.</string>
     <string name="calme_tile">Calme-Kachel</string>
     <string name="move">Verschieben</string>
     <string name="rename">Umbenennen</string>
@@ -118,6 +118,12 @@
     <string name="tv_none">Keiner</string>
     <string name="tv_found">Fernseher gefunden. Die Kachel Tuner ist auf dem Startbildschirm.</string>
     <string name="tv_missing">Fernseher nicht gefunden. Prüfe, ob er eingeschaltet und im selben Netzwerk ist.</string>
+    <string name="help_title">So geht es zum Fernsehen</string>
+    <string name="help_1">Die andere Fernbedienung nehmen, die vom Fernseher</string>
+    <string name="help_2">Source drücken</string>
+    <string name="help_3">Mit den Pfeilen TV wählen</string>
+    <string name="help_4">OK drücken</string>
+    <string name="help_back">Zurück zu den Apps: die erste Fernbedienung nehmen und Home drücken</string>
     <string name="big">Große Anzeige</string>
     <string name="big_on">Ein</string>
     <string name="big_off">Aus</string>

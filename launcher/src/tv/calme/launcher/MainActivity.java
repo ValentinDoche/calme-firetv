@@ -73,6 +73,7 @@ public class MainActivity extends Activity
 
     /** Selectionne la premiere tuile, sans animation. */
     void focusFirst() {
+        loading.hide();
         Ui.closeCard();
         if (movingKey != null) {
             endMove();
@@ -218,6 +219,8 @@ public class MainActivity extends Activity
     @Override
     protected void onPause() {
         resumed = false;
+        h.removeCallbacks(openSettings);
+        loading.hide();
         pausedAt = android.os.SystemClock.elapsedRealtime();
         h.removeCallbacks(weatherTick);
         super.onPause();
@@ -652,7 +655,7 @@ public class MainActivity extends Activity
     void open(final Apps.App e) {
         used = true;
         if (Tuner.KEY.equals(e.key)) {
-            Tuner.open(this);
+            openTuner(e);
             return;
         }
         final Intent intent = FreeTv.intent(this, e.intent);
@@ -668,6 +671,68 @@ public class MainActivity extends Activity
                 }
             }
         });
+    }
+
+    static final long HOLD_MS = 3000;
+    /** Les reglages viennent de s'ouvrir par la touche Menu : son relachement ne doit rien faire. */
+    boolean menuHeld;
+
+    final Runnable openSettings = new Runnable() {
+        @Override
+        public void run() {
+            menuHeld = true;
+            startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+        }
+    };
+
+    /** Touche Menu maintenue 3 secondes : ouvre les reglages, meme quand leur tuile est masquee. */
+    boolean holdMenu(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            if (event.getRepeatCount() == 0) {
+                menuHeld = false;
+                h.removeCallbacks(openSettings);
+                if (!loading.shown() && movingKey == null) h.postDelayed(openSettings, HOLD_MS);
+            }
+            return false;
+        }
+        h.removeCallbacks(openSettings);
+        boolean held = menuHeld;
+        menuHeld = false;
+        return held;
+    }
+
+    final Loading loading = new Loading(this);
+
+    void openTuner(Apps.App e) {
+        View tile = row.findViewWithTag(e);
+        if (loading.shown() || tile == null) return;
+        loading.show(((LinearLayout) tile).getChildAt(0), e.label, new Runnable() {
+            @Override
+            public void run() {
+                final View mine = loading.box;
+                Tuner.open(MainActivity.this, new Runnable() {
+                    @Override
+                    public void run() {
+                        // Ferme par Retour puis rouvert : la premiere demande ne ferme pas le nouvel ecran.
+                        if (loading.box == mine) loading.hide();
+                    }
+                }, new Runnable() {
+                    @Override
+                    public void run() {
+                        if (loading.box == mine) loading.showHelp();
+                    }
+                });
+            }
+        });
+    }
+
+    /** Pendant le chargement ou l'aide, les tuiles ne repondent pas. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_MENU && holdMenu(event)) return true;
+        if (!loading.shown()) return super.dispatchKeyEvent(event);
+        loading.key(event);
+        return true;
     }
 
     // ------------------------------------------------------------------ deplacement d'une tuile

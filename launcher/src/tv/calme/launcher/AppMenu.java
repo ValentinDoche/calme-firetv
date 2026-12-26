@@ -82,22 +82,21 @@ final class AppMenu {
                 chooseIcon(a, ui, app, host);
             }
         }));
-        if (!Apps.CALME.equals(app.key)) {
-            final boolean shown = app.shown;
-            col.addView(ui.row(shown ? a.getString(R.string.hide_home) : a.getString(R.string.show_home), null,
-                    ui.glyph(shown ? Ui.G_HIDE : Ui.G_SHOW, Ui.TEXT), Ui.TEXT, new Runnable() {
-                        @Override
-                        public void run() {
-                            box[0].dismiss();
-                            Apps.setShown(a, app, !shown);
-                            if (shown && onHome) {
-                                Toast.makeText(a, a.getString(R.string.app_hidden, app.label),
-                                        Toast.LENGTH_LONG).show();
-                            }
-                            host.changed();
+        final boolean shown = app.shown;
+        col.addView(ui.row(shown ? a.getString(R.string.hide_home) : a.getString(R.string.show_home), null,
+                ui.glyph(shown ? Ui.G_HIDE : Ui.G_SHOW, Ui.TEXT), Ui.TEXT, new Runnable() {
+                    @Override
+                    public void run() {
+                        box[0].dismiss();
+                        Apps.setShown(a, app, !shown);
+                        if (shown && onHome) {
+                            Toast.makeText(a, Apps.CALME.equals(app.key) ? a.getString(R.string.settings_hidden)
+                                        : a.getString(R.string.app_hidden, app.label),
+                                    Toast.LENGTH_LONG).show();
                         }
-                    }));
-        }
+                        host.changed();
+                    }
+                }));
         if (!app.special) {
             col.addView(ui.row(a.getString(R.string.app_info), null, ui.glyph(Ui.G_INFO, Ui.TEXT), Ui.TEXT, new Runnable() {
                 @Override

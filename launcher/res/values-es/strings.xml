@@ -61,7 +61,7 @@
     <string name="apps_count">%1$d en el inicio, %2$d en total.</string>
     <string name="on_home">En el inicio</string>
     <string name="hidden_apps">Ocultas</string>
-    <string name="always_visible">Este icono siempre está visible.</string>
+    <string name="settings_hidden">Ajustes ocultos. Para abrirlos: mantener pulsado ☰ durante 3 segundos en el inicio.</string>
     <string name="calme_tile">Icono de Calme</string>
     <string name="move">Mover</string>
     <string name="rename">Cambiar nombre</string>
@@ -118,6 +118,12 @@
     <string name="tv_none">Ninguno</string>
     <string name="tv_found">Televisor encontrado. El icono Sintonizador está en la pantalla de inicio.</string>
     <string name="tv_missing">Televisor no encontrado. Comprueba que esté encendido y en la misma red.</string>
+    <string name="help_title">Para ver la televisión</string>
+    <string name="help_1">Coger el otro mando, el del televisor</string>
+    <string name="help_2">Pulsar Source</string>
+    <string name="help_3">Elegir TV con las flechas</string>
+    <string name="help_4">Pulsar OK</string>
+    <string name="help_back">Para volver a las aplicaciones: coger el primer mando y pulsar Home</string>
     <string name="big">Pantalla grande</string>
     <string name="big_on">Activado</string>
     <string name="big_off">Desactivado</string>

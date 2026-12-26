@@ -600,10 +600,7 @@ public class SettingsActivity extends Activity implements AppMenu.Host {
                         a.shown ? Ui.TEXT : Ui.DIM, new Runnable() {
                             @Override
                             public void run() {
-                                if (Apps.CALME.equals(a.key)) {
-                                    toast(getString(R.string.always_visible));
-                                    return;
-                                }
+                                if (Apps.CALME.equals(a.key) && a.shown) toast(getString(R.string.settings_hidden));
                                 focusKey = a.key;
                                 Apps.setShown(SettingsActivity.this, a, !a.shown);
                                 showApps();

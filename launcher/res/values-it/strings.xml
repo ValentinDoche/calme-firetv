@@ -61,7 +61,7 @@
     <string name="apps_count">%1$d nella Home, %2$d in totale.</string>
     <string name="on_home">Nella Home</string>
     <string name="hidden_apps">Nascoste</string>
-    <string name="always_visible">Questo riquadro resta sempre visibile.</string>
+    <string name="settings_hidden">Impostazioni nascoste. Per aprirle: tenere premuto ☰ per 3 secondi nella schermata iniziale.</string>
     <string name="calme_tile">Riquadro di Calme</string>
     <string name="move">Sposta</string>
     <string name="rename">Rinomina</string>
@@ -118,6 +118,12 @@
     <string name="tv_none">Nessuno</string>
     <string name="tv_found">Televisore trovato. Il riquadro Tuner è nella schermata iniziale.</string>
     <string name="tv_missing">Televisore non trovato. Controlla che sia acceso e sulla stessa rete.</string>
+    <string name="help_title">Per guardare la TV</string>
+    <string name="help_1">Prendere l\'altro telecomando, quello del televisore</string>
+    <string name="help_2">Premere Source</string>
+    <string name="help_3">Scegliere TV con le frecce</string>
+    <string name="help_4">Premere OK</string>
+    <string name="help_back">Per tornare alle app: prendere il primo telecomando e premere Home</string>
     <string name="big">Visualizzazione grande</string>
     <string name="big_on">Attiva</string>
     <string name="big_off">Disattivata</string>

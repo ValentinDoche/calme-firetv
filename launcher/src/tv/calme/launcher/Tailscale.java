@@ -24,6 +24,8 @@ final class Tailscale {
     static final String PAUSED = "tailscalePaused";
     /** OQEE by Free affiche des erreurs en boucle des qu'un VPN est actif. */
     static final String NO_VPN = "net.oqee.";
+    /** L'appli TV (dossier chaines/) : elle marche avec le VPN, mais ouvre ses chaines dans OQEE. */
+    static final String CHANNELS = "tv.calme.chaines";
 
     static final long RETRY_MS = 6000;
     /** Au-dela, on n'insiste plus : la Stick n'a sans doute pas de reseau. */
@@ -37,6 +39,10 @@ final class Tailscale {
     static final Handler H = new Handler(Looper.getMainLooper());
     static boolean started;
     static Runnable connecting, cutting;
+    /** Coupure demandee mais pas vue : Tailscale l'execute parfois plus de 35 s apres. */
+    static boolean lateCut;
+    /** Controles de suite avant de croire le VPN revenu : 2 normalement, 1 min 30 apres une coupure pas vue. */
+    static final int CHECKS = 2, CHECKS_LATE = 15;
 
     static boolean installed(Context c) {
         try {
@@ -62,7 +68,14 @@ final class Tailscale {
             H.removeCallbacks(cutting);
             cutting = null;
         }
-        if (pkg == null || !pkg.startsWith(NO_VPN) || !(connecting != null || vpnUp())) {
+        boolean active = connecting != null || vpnUp();
+        if (CHANNELS.equals(pkg)) {
+            // La page s'affiche sans attendre : le VPN est coupe pendant le choix de la chaine.
+            launch.run();
+            if (active) cut(c.getApplicationContext(), pkg, null);
+            return;
+        }
+        if (pkg == null || !pkg.startsWith(NO_VPN) || !active) {
             launch.run();
             return;
         }
@@ -112,7 +125,16 @@ final class Tailscale {
                 if (cut || now - start > CUT_MAX_MS) {
                     log((cut ? "coupe" : "toujours actif") + " apres " + (now - start) + " ms");
                     cutting = null;
+                    lateCut = !cut;
                     if (launch != null) launch.run();
+                    else H.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            // Appli deja quittee pendant la coupure : l'accueil n'a pas pu rendre le VPN.
+                            MainActivity m = MaskService.home();
+                            if (m != null && m.resumed) resume(app);
+                        }
+                    }, 2000);
                     return;
                 }
                 H.postDelayed(this, CUT_CHECK_MS);
@@ -130,14 +152,18 @@ final class Tailscale {
     static void connect(final Context app) {
         if (connecting != null) return;
         final long start = SystemClock.elapsedRealtime();
+        final int checks = lateCut ? CHECKS_LATE : CHECKS;
+        // Un ordre de connexion passe derriere la coupure en attente, meme si le VPN parait actif.
+        if (lateCut && vpnUp()) send(app, "CONNECT_VPN");
+        lateCut = false;
         connecting = new Runnable() {
             int up;
 
             @Override
             public void run() {
                 if (vpnUp()) {
-                    // Deux controles de suite, au cas ou la premiere connexion retomberait.
-                    if (++up >= 2) {
+                    // Plusieurs controles de suite, au cas ou la connexion retomberait.
+                    if (++up >= checks) {
                         finish("connecte");
                         return;
                     }
@@ -156,7 +182,7 @@ final class Tailscale {
             void finish(String result) {
                 log(result);
                 connecting = null;
-                if (up >= 2) Apps.prefs(app).edit().remove(PAUSED).apply();
+                if (up >= checks) Apps.prefs(app).edit().remove(PAUSED).apply();
             }
         };
         H.post(connecting);

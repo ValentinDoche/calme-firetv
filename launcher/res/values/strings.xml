@@ -61,7 +61,7 @@
     <string name="apps_count">%1$d on the home screen, %2$d in total.</string>
     <string name="on_home">On the home screen</string>
     <string name="hidden_apps">Hidden</string>
-    <string name="always_visible">This tile always stays visible.</string>
+    <string name="settings_hidden">Settings hidden. To open them: hold the ☰ button for 3 seconds on the home screen.</string>
     <string name="calme_tile">Calme tile</string>
     <string name="move">Move</string>
     <string name="rename">Rename</string>
@@ -118,6 +118,12 @@
     <string name="tv_none">None</string>
     <string name="tv_found">TV found. The Tuner tile is on the home screen.</string>
     <string name="tv_missing">TV not found. Check that it is on and on the same network.</string>
+    <string name="help_title">To watch TV channels</string>
+    <string name="help_1">Take the other remote, the TV\'s own</string>
+    <string name="help_2">Press Source</string>
+    <string name="help_3">Select TV with the arrows</string>
+    <string name="help_4">Press OK</string>
+    <string name="help_back">To go back to the apps: take the first remote and press Home</string>
     <string name="big">Large display</string>
     <string name="big_on">On</string>
     <string name="big_off">Off</string>

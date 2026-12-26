@@ -9,7 +9,6 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
-import android.widget.Toast;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -57,6 +56,8 @@ final class Tuner {
     static final Handler H = new Handler(Looper.getMainLooper());
     static final ExecutorService WORK = Executors.newSingleThreadExecutor();
     static volatile boolean returning;
+    /** Le retour sur la Stick attend une tele qui ne repond pas. */
+    static volatile boolean waiting;
     static boolean booted;
 
     static String ip(Context c) {
@@ -79,9 +80,13 @@ final class Tuner {
 
     // ------------------------------------------------------------------ vers le tuner
 
-    static void open(Context c) {
+    /** @param done appele quand la tele a change de source ; missing : quand elle n'a pas ete trouvee. */
+    static void open(Context c, final Runnable done, final Runnable missing) {
         final Context app = c.getApplicationContext();
-        if (returning) return;
+        if (returning) {
+            (waiting ? missing : done).run();
+            return;
+        }
         WORK.execute(new Runnable() {
             @Override
             public void run() {
@@ -96,14 +101,12 @@ final class Tuner {
                     // En venant du HDMI, l'ecran reste noir tant qu'aucune chaine n'est choisie.
                     SystemClock.sleep(CHANNEL_MS);
                     log("chaine " + CHANNEL + (key(ip(app), CHANNEL) ? " demandee" : " ratee"));
+                    H.postDelayed(done, 1500);
                     return;
                 }
-                H.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        Toast.makeText(app, Lang.wrap(app).getString(R.string.tv_missing), Toast.LENGTH_LONG).show();
-                    }
-                });
+                // L'aide fait passer sur la TNT a la main : Home doit quand meme essayer de revenir.
+                Apps.prefs(app).edit().putBoolean(ON, true).apply();
+                H.post(missing);
             }
         });
     }
@@ -123,6 +126,7 @@ final class Tuner {
                 } catch (Throwable t) {
                     log("retour rate : " + t);
                 } finally {
+                    waiting = false;
                     returning = false;
                 }
             }
@@ -133,6 +137,7 @@ final class Tuner {
         long start = SystemClock.elapsedRealtime();
         boolean ready = answers(ip(app));
         boolean waited = !ready, searched = false;
+        waiting = !ready;
         while (!ready && SystemClock.elapsedRealtime() - start < WAIT_MS) {
             SystemClock.sleep(1000);
             ready = answers(ip(app));
@@ -142,6 +147,7 @@ final class Tuner {
                 ready = find(app) != null;
             }
         }
+        waiting = false;
         if (!ready) {
             log("ne repond pas, nouvel essai au prochain Home");
             return;
