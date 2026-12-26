@@ -26,12 +26,13 @@ import java.io.InputStreamReader;
  * que Launcher Manager n'ouvre Calme. Ce service repere l'appui dans le journal systeme et pose
  * aussitot une image de l'accueil Calme par-dessus, retiree des que Calme est devant.
  * Il signale aussi l'ouverture de Free TV, pour couper le VPN meme sans passer par sa tuile.
- * Il n'ouvre rien lui-meme. Necessite READ_LOGS et l'affichage par-dessus (donnes par ADB).
+ * Enfin il corrige un Retour de Free TV (voir FreeTv.fixReturn). Necessite READ_LOGS et l'affichage par-dessus (donnes par ADB).
  */
 public class MaskService extends Service implements Runnable {
 
     // Le filtre -e de logcat porte sur le message. La ligne du systeme arrive en premier.
-    static final String FILTER = "sendHomePressedIntent|HOME_PRESSED|START u0 .*cmp=net\\.oqee\\.";
+    static final String FILTER = "sendHomePressedIntent|HOME_PRESSED|START u0 .*cmp=net\\.oqee\\.|"
+            + FreeTv.WRONG_RETURN;
     /** Au lancement, logcat redonne une ancienne ligne : elle ne compte ni pour Free TV ni pour la tele. */
     static final long REPLAY_MS = 1000;
     /** Pendant le demarrage, le systeme ouvre son accueil comme si on avait appuye sur Home. */
@@ -191,14 +192,20 @@ public class MaskService extends Service implements Runnable {
     public void run() {
         while (!stop) {
             try {
-                proc = Runtime.getRuntime().exec(new String[]{"logcat", "-v", "tag", "-T", "1", "-e", FILTER});
+                proc = Runtime.getRuntime().exec(new String[]{"logcat", "-b", "main", "-b", "system",
+                        "-b", "events", "-v", "tag", "-T", "1", "-e", FILTER});
                 BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()), 1024);
                 String line;
                 long last = 0;
                 long begin = SystemClock.elapsedRealtime();
                 while (!stop && (line = in.readLine()) != null) {
+                    if (line.indexOf(FreeTv.WRONG_RETURN) >= 0) {
+                        if (SystemClock.elapsedRealtime() - begin > REPLAY_MS) FreeTv.fixReturn(getApplicationContext());
+                        continue;
+                    }
                     if (line.indexOf("cmp=" + Tailscale.NO_VPN) >= 0) {
                         if (SystemClock.elapsedRealtime() - begin > REPLAY_MS) {
+                            FreeTv.started(getApplicationContext(), line);
                             Tailscale.openedElsewhere(getApplicationContext());
                         }
                         continue;
