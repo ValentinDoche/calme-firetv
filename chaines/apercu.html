@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Aperçu TV 0.4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;overflow:hidden;font-family:Roboto,Arial,sans-serif;font-weight:700;color:#fff}
+#tv{width:1920px;height:1080px;position:absolute;left:0;top:0;transform-origin:0 0;background:#0A1626;overflow:hidden}
+#page{position:absolute;left:0;top:0;width:1920px;padding:50px 81px;transition:transform .2s}
+.g{display:grid;grid-template-columns:repeat(4,439px)}
+.t{width:409px;padding:0 6px;height:290px;margin:15px;border-radius:24px;background:#1B2C45;box-shadow:inset 0 0 0 4px #6B85AD;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;line-height:1.1}
+.t b{font-size:110px}.t span{font-size:52px}
+.t.f{background:#174EA6;box-shadow:inset 0 0 0 12px #fff}
+#l{height:8px;width:1728px;background:#fff;margin:40px 15px 30px}
+#h{font-size:60px;margin:0 15px 20px}
+#p{position:absolute;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;font-size:110px;cursor:pointer}
+#p small{font-size:40px;font-weight:400;margin-top:40px}
+</style></head><body><div id="tv"><div id="page"><div class="g" id="a"></div><div id="l"></div><div id="h">Toutes les chaînes TNT</div><div class="g" id="b"></div></div><div id="p"></div></div>
+<script>
+const N=["TF1","France 2","France 3","France 4","France 5","M6","Arte","LCP","W9","TMC","TFX","Gulli","BFM TV","CNews","LCI","franceinfo","CStar","T18","Novo19","TF1 Séries Films","L'Équipe","6ter","RMC Story","RMC Découverte","RMC Life"];
+const F=[1,2,3,5,6,7,9,15],$=i=>document.getElementById(i),T=[];let c=0,y=0,open=false;
+function add(n,g){const d=document.createElement('div'),i=T.length;d.className='t';d.innerHTML='<b>'+n+'</b><span></span>';d.lastChild.textContent=N[n-1];d.onclick=()=>{sel(i);play()};d.n=n;T.push(d);$(g).append(d)}
+F.forEach(n=>add(n,'a'));N.forEach((_,i)=>add(i+1,'b'));
+function sel(i){T[c].classList.remove('f');c=i;const d=T[c];d.classList.add('f');
+ const top=d.offsetTop-60,bot=d.offsetTop+290+60,max=$('page').offsetHeight-1080;
+ if(top<y)y=top;if(bot>y+1080)y=bot-1080;y=Math.max(0,Math.min(max,y));$('page').style.transform='translateY('+-y+'px)'}
+function play(){open=true;$('p').textContent=T[c].n+'  '+N[T[c].n-1];const s=document.createElement('small');s.textContent='La chaîne en plein écran dans Free TV. Retour : Échap ou clic';$('p').append(s);$('p').style.display='flex'}
+function back(){open=false;$('p').style.display='none'}
+$('p').onclick=back;
+onkeydown=e=>{const k=e.key;if(open){if(k=='Escape'||k=='Backspace')back();return}
+ const m={ArrowRight:1,ArrowLeft:-1,ArrowDown:4,ArrowUp:-4}[k];
+ if(k=='Enter')return play();if(!m)return;e.preventDefault();
+ if(Math.abs(m)==1){const col=c%4;if(col+m<0||col+m>3)return}
+ const n=c+m;if(n>=0&&n<T.length)sel(n);else if(m==4&&Math.floor(c/4)<Math.floor((T.length-1)/4))sel(T.length-1)};
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('tv').style.transform='scale('+s+')';$('tv').style.left=(innerWidth-1920*s)/2+'px'}
+onresize=fit;fit();sel(0);
+</script></body></html>
